@@ -148,6 +148,11 @@ main{padding:17px 12px}
   <div class="account">
     <span id="userName"></span>
 
+<button id="profileBtn" class="auth-btn" style="display:none"
+  onclick="openProfile()">
+  Hồ sơ cá nhân
+</button>
+
     <button class="auth-btn facebook" id="facebookBtn" onclick="login('facebook')">
       <b style="font-size:19px">f</b> Facebook
     </button>
@@ -300,12 +305,126 @@ function updateAccount(user){
   document.getElementById("facebookBtn").style.display = user ? "none" : "flex";
   document.getElementById("googleBtn").style.display = user ? "none" : "flex";
   document.getElementById("logoutBtn").style.display = user ? "flex" : "none";
+  document.getElementById("profileBtn").style.display = user ? "flex" : "none";
 
   document.getElementById("userName").textContent = user
     ? (user.user_metadata?.full_name || user.user_metadata?.name || user.email || "Tài khoản")
     : "";
 }
+async function openProfile(){
+  const {data:{user},error} = await supabaseClient.auth.getUser();
 
+  if(error || !user){
+    alert("Bạn cần đăng nhập trước.");
+    return;
+  }
+
+  const metadata = user.user_metadata || {};
+
+  const overlay = document.createElement("div");
+  overlay.style.cssText = "position:fixed;inset:0;background:#000b;z-index:9999;display:flex;align-items:center;justify-content:center;padding:15px;";
+
+  const panel = document.createElement("div");
+  panel.style.cssText = "background:#171717;color:white;padding:22px;border-radius:16px;width:100%;max-width:420px;";
+
+  const heading = document.createElement("h2");
+  heading.textContent = "Hồ sơ cá nhân";
+
+  const avatar = document.createElement("img");
+  avatar.src = metadata.avatar_url || metadata.picture || "https://www.gravatar.com/avatar/?d=mp";
+  avatar.style.cssText = "width:90px;height:90px;border-radius:50%;object-fit:cover;display:block;margin:15px auto;";
+
+  const file = document.createElement("input");
+  file.type = "file";
+  file.accept = "image/*";
+  file.style.cssText = "width:100%;margin-bottom:15px;";
+
+  file.addEventListener("change",()=>{
+    if(file.files[0]) avatar.src = URL.createObjectURL(file.files[0]);
+  });
+
+  const name = document.createElement("input");
+  name.placeholder = "Tên hiển thị";
+  name.value = metadata.full_name || metadata.name || "";
+  name.maxLength = 60;
+  name.style.cssText = "width:100%;padding:12px;margin:8px 0;border-radius:8px;box-sizing:border-box;";
+
+  const bio = document.createElement("textarea");
+  bio.placeholder = "Giới thiệu về bạn...";
+  bio.value = metadata.bio || "";
+  bio.maxLength = 300;
+  bio.style.cssText = "width:100%;height:90px;padding:12px;margin:8px 0;border-radius:8px;box-sizing:border-box;";
+
+  const save = document.createElement("button");
+  save.textContent = "Lưu hồ sơ";
+  save.style.cssText = "background:#dc2626;color:white;padding:12px 18px;border:0;border-radius:8px;margin-top:10px;cursor:pointer;";
+
+  const close = document.createElement("button");
+  close.textContent = "Đóng";
+  close.style.cssText = "background:#444;color:white;padding:12px 18px;border:0;border-radius:8px;margin:10px;cursor:pointer;";
+  close.onclick = ()=>overlay.remove();
+
+  save.onclick = async()=>{
+    const displayName = name.value.trim();
+
+    if(!displayName){
+      alert("Bạn hãy nhập tên hiển thị.");
+      return;
+    }
+
+    save.disabled = true;
+    save.textContent = "Đang lưu...";
+
+    try{
+      let avatarUrl = metadata.avatar_url || metadata.picture || "";
+
+      if(file.files[0]){
+        const imageFile = file.files[0];
+
+        if(imageFile.size > 5 * 1024 * 1024){
+          throw new Error("Ảnh không được vượt quá 5 MB.");
+        }
+
+        const extension = imageFile.name.split(".").pop().replace(/[^a-zA-Z0-9]/g,"");
+        const path = user.id + "/avatar_" + Date.now() + "." + extension;
+
+        const {error:uploadError} = await supabaseClient.storage
+          .from(BUCKET)
+          .upload(path,imageFile,{upsert:false});
+
+        if(uploadError) throw uploadError;
+
+        avatarUrl = supabaseClient.storage
+          .from(BUCKET)
+          .getPublicUrl(path).data.publicUrl;
+      }
+
+      const {data,error:updateError} = await supabaseClient.auth.updateUser({
+        data:{
+          ...metadata,
+          full_name:displayName,
+          avatar_url:avatarUrl,
+          bio:bio.value.trim()
+        }
+      });
+
+      if(updateError) throw updateError;
+
+      updateAccount(data.user);
+      alert("Đã lưu hồ sơ cá nhân!");
+      overlay.remove();
+
+    }catch(error){
+      alert("Không lưu được: " + error.message);
+      save.disabled = false;
+      save.textContent = "Lưu hồ sơ";
+    }
+  };
+
+  panel.append(heading,avatar,file,name,bio,save,close);
+  overlay.appendChild(panel);
+  document.body.appendChild(overlay);
+}
 supabaseClient.auth.onAuthStateChange((event,session)=>{
   updateAccount(session?.user || null);
 });
@@ -755,7 +874,7 @@ async function loadVideos(){
 
   const {data,error} = await supabaseClient
     .from("videos")
-    .select("id,user_id,title,description,category,storage_path,thumbnail_path,status,created_at")
+    .select("id,user_id,title,description,category,storage_path,thumbnail_path,status,created_at,author_name,avatar_url")
     .eq("status","published")
     .order("created_at",{ascending:false});
 
@@ -821,11 +940,8 @@ document.getElementById("uploadForm").addEventListener("submit",async(event)=>{
     status.textContent = "Bạn cần đăng nhập trước khi đăng video.";
     return;
   }
-
   button.disabled = true;
   button.textContent = "Đang tải lên...";
-  status.textContent = "Đang tải video lên, vui lòng chờ...";
-
   const safeFileName = file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
   const filePath = user.id + "/" + Date.now() + "_" + safeFileName;
 
@@ -838,18 +954,24 @@ document.getElementById("uploadForm").addEventListener("submit",async(event)=>{
       });
 
     if(uploadError) throw uploadError;
-
     const {error:insertError} = await supabaseClient
-      .from("videos")
-      .insert({
-        user_id:user.id,
-        title:title,
-        description:description,
-        category:category,
-        storage_path:filePath,
-        thumbnail_path:null,
-        status:"published"
-      });
+  .from("videos")
+  .insert({
+    user_id:user.id,
+    title:title,
+    description:description,
+    category:category,
+    storage_path:filePath,
+    thumbnail_path:null,
+    status:"published",
+    author_name:user.user_metadata?.full_name ||
+      user.user_metadata?.name ||
+      user.email?.split("@")[0] ||
+      "Thành viên",
+    avatar_url:user.user_metadata?.avatar_url ||
+      user.user_metadata?.picture ||
+      ""
+  });
 
     if(insertError){
       await supabaseClient.storage.from(BUCKET).remove([filePath]);
