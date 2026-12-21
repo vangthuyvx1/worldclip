@@ -8,18 +8,61 @@
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f9f9f9;color:#222;font-family:Arial,sans-serif}
-header{background:white;padding:15px 5%;display:flex;align-items:center;gap:15px;flex-wrap:wrap;border-bottom:1px solid #ddd}
-.logo{font-size:25px;font-weight:bold;color:#e62117}
-input{padding:12px;border:1px solid #ccc;border-radius:25px;flex:1;min-width:150px}
-button{padding:11px 18px;border:0;border-radius:20px;cursor:pointer;background:#eee}
+body{
+  margin:0;
+  background:#f9f9f9;
+  color:#222;
+  font-family:Arial,sans-serif
+}
+header{
+  background:white;
+  padding:15px 5%;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  border-bottom:1px solid #ddd
+}
+.logo{
+  font-size:25px;
+  font-weight:bold;
+  color:#e62117
+}
+input{
+  padding:12px;
+  border:1px solid #ccc;
+  border-radius:25px;
+  flex:1;
+  min-width:150px
+}
+button{
+  padding:11px 18px;
+  border:0;
+  border-radius:20px;
+  cursor:pointer;
+  background:#eee
+}
+button:disabled{opacity:.6;cursor:wait}
 #login{background:#1877f2;color:white}
+#googleLogin{background:white;color:#222;border:1px solid #ccc}
 #logout{background:#555;color:white}
 main{padding:30px 5%}
 h2{font-size:23px}
-.videos{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
+.videos{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+  gap:20px
+}
 .video{background:white;border-radius:10px;overflow:hidden}
-.thumb{height:145px;background:#222;color:white;display:flex;align-items:center;justify-content:center;font-size:40px}
+.thumb{
+  height:145px;
+  background:#222;
+  color:white;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:40px
+}
 .video p{padding:0 12px}
 footer{text-align:center;padding:30px;color:#777}
 #user{font-size:14px}
@@ -30,28 +73,29 @@ footer{text-align:center;padding:30px;color:#777}
 <body>
 
 <header>
-<div class="logo">WORLDCLIP</div>
-<input type="text" placeholder="Tìm kiếm video...">
+  <div class="logo">WORLDCLIP</div>
+  <input type="text" placeholder="Tìm kiếm video...">
 
-<button id="login">Đăng nhập bằng Facebook</button>
-<button id="logout" hidden>Đăng xuất</button>
-<span id="user"></span>
+  <button id="login">Đăng nhập bằng Facebook</button>
+  <button id="googleLogin">Đăng nhập bằng Google</button>
+  <button id="logout" hidden>Đăng xuất</button>
 
-<button id="upload">Đăng video</button>
+  <span id="user"></span>
+  <button id="upload">Đăng video</button>
 </header>
 
 <div id="status">Đang kết nối...</div>
 
 <main>
-<h2>Khám phá video</h2>
-<p>Chào mừng bạn đến với WORLDCLIP!</p>
+  <h2>Khám phá video</h2>
+  <p>Chào mừng bạn đến với WORLDCLIP!</p>
 
-<div class="videos">
-<div class="video"><div class="thumb">▶</div><p>Video nổi bật</p></div>
-<div class="video"><div class="thumb">▶</div><p>Video giải trí</p></div>
-<div class="video"><div class="thumb">▶</div><p>Video khám phá</p></div>
-<div class="video"><div class="thumb">▶</div><p>Video mới nhất</p></div>
-</div>
+  <div class="videos">
+    <div class="video"><div class="thumb">▶</div><p>Video nổi bật</p></div>
+    <div class="video"><div class="thumb">▶</div><p>Video giải trí</p></div>
+    <div class="video"><div class="thumb">▶</div><p>Video khám phá</p></div>
+    <div class="video"><div class="thumb">▶</div><p>Video mới nhất</p></div>
+  </div>
 </main>
 
 <footer>© 2026 WORLDCLIP - Nền tảng chia sẻ video</footer>
@@ -65,27 +109,38 @@ const supabase = createClient(
 );
 
 const login = document.getElementById('login');
+const googleLogin = document.getElementById('googleLogin');
 const logout = document.getElementById('logout');
 const user = document.getElementById('user');
 const status = document.getElementById('status');
 
-login.onclick = async () => {
-  login.disabled = true;
-  login.textContent = 'Đang chuyển đến Facebook...';
+const redirectUrl = 'https://vangthuyvx1.github.io/worldclip/';
+
+async function signIn(provider) {
+  const button = provider === 'google' ? googleLogin : login;
+
+  button.disabled = true;
+  button.textContent = 'Đang chuyển đến ' +
+    (provider === 'google' ? 'Google...' : 'Facebook...');
 
   const { error } = await supabase.auth.signInWithOAuth({
-    provider: 'facebook',
+    provider: provider,
     options: {
-      redirectTo: 'https://vangthuyvx1.github.io/worldclip/'
+      redirectTo: redirectUrl
     }
   });
 
   if (error) {
     alert('Lỗi đăng nhập: ' + error.message);
-    login.disabled = false;
-    login.textContent = 'Đăng nhập bằng Facebook';
+    button.disabled = false;
+    button.textContent = provider === 'google'
+      ? 'Đăng nhập bằng Google'
+      : 'Đăng nhập bằng Facebook';
   }
-};
+}
+
+login.onclick = () => signIn('facebook');
+googleLogin.onclick = () => signIn('google');
 
 logout.onclick = async () => {
   const { error } = await supabase.auth.signOut();
@@ -107,13 +162,19 @@ async function updateUser() {
 
   if (account) {
     user.textContent = 'Xin chào, ' +
-      (account.user_metadata?.name || account.email || 'bạn');
+      (account.user_metadata?.name ||
+       account.user_metadata?.full_name ||
+       account.email ||
+       'bạn');
+
     login.hidden = true;
+    googleLogin.hidden = true;
     logout.hidden = false;
     status.textContent = 'Đăng nhập thành công!';
   } else {
     user.textContent = '';
     login.hidden = false;
+    googleLogin.hidden = false;
     logout.hidden = true;
     status.textContent = 'Bạn chưa đăng nhập.';
   }
@@ -126,7 +187,7 @@ supabase.auth.onAuthStateChange(() => {
 updateUser();
 
 document.getElementById('upload').onclick = () => {
-  alert('Bạn cần đăng nhập trước. Chức năng đăng video sẽ được xây dựng tiếp theo.');
+  alert('Chức năng đăng video sẽ được xây dựng tiếp theo.');
 };
 </script>
 
