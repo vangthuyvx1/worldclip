@@ -73,11 +73,9 @@ main{padding:17px 12px}
     <div class="logo-mark">W▶</div>
     <div>WORLD<span>CLIP</span></div>
   </div>
-
   <div class="search">
     <input id="searchInput" type="search" placeholder="Tìm kiếm video...">
   </div>
-
   <div class="account">
     <span id="userName"></span>
     <button class="auth-btn facebook" id="facebookBtn" onclick="login('facebook')">
@@ -122,18 +120,15 @@ main{padding:17px 12px}
   <section class="upload-box" id="uploadSection">
     <h2>+ Đăng video của bạn</h2>
     <p>Đăng nhập tài khoản để chia sẻ video với cộng đồng WORLDCLIP.</p>
-
     <form id="uploadForm">
       <div class="field">
         <label for="videoTitle">Tiêu đề video</label>
         <input id="videoTitle" type="text" maxlength="150" required placeholder="Nhập tiêu đề video">
       </div>
-
       <div class="field">
         <label for="videoDescription">Mô tả</label>
         <textarea id="videoDescription" maxlength="2000" placeholder="Giới thiệu video của bạn"></textarea>
       </div>
-
       <div class="field">
         <label for="videoCategory">Chủ đề</label>
         <select id="videoCategory">
@@ -145,12 +140,10 @@ main{padding:17px 12px}
           <option value="khác">Khác</option>
         </select>
       </div>
-
       <div class="field">
         <label for="videoFile">Chọn tệp video</label>
         <input id="videoFile" type="file" accept="video/*" required>
       </div>
-
       <button class="primary" id="uploadButton" type="submit">Tải video lên</button>
       <p id="uploadStatus"></p>
     </form>
@@ -267,6 +260,45 @@ async function renderVideos(){
     info.append(title,description,category,date);
 
     if(user && user.id === video.user_id){
+      const editButton = document.createElement("button");
+      editButton.textContent = "Sửa video";
+      editButton.style.cssText = "background:#2563eb;color:white;border:0;padding:10px 16px;border-radius:8px;cursor:pointer;margin-top:10px;margin-right:8px;";
+
+      editButton.addEventListener("click",async()=>{
+        const newTitle = prompt("Sửa tiêu đề video:",video.title || "");
+        if(newTitle === null) return;
+        if(!newTitle.trim()){
+          alert("Tiêu đề không được để trống.");
+          return;
+        }
+
+        const newDescription = prompt("Sửa mô tả video:",video.description || "");
+        if(newDescription === null) return;
+
+        editButton.disabled = true;
+        editButton.textContent = "Đang lưu...";
+
+        try{
+          const {error} = await supabaseClient
+            .from("videos")
+            .update({
+              title:newTitle.trim(),
+              description:newDescription.trim()
+            })
+            .eq("id",video.id)
+            .eq("user_id",user.id);
+
+          if(error) throw error;
+
+          showNotice("Đã sửa video thành công.");
+          await loadVideos();
+        }catch(error){
+          alert("Không sửa được video: " + error.message);
+          editButton.disabled = false;
+          editButton.textContent = "Sửa video";
+        }
+      });
+
       const deleteButton = document.createElement("button");
       deleteButton.textContent = "Xóa video";
       deleteButton.style.cssText = "background:#dc2626;color:white;border:0;padding:10px 16px;border-radius:8px;cursor:pointer;margin-top:10px;";
@@ -294,7 +326,6 @@ async function renderVideos(){
 
           showNotice("Đã xóa video thành công.");
           await loadVideos();
-
         }catch(error){
           alert("Không xóa được video: " + error.message);
           deleteButton.disabled = false;
@@ -302,7 +333,7 @@ async function renderVideos(){
         }
       });
 
-      info.appendChild(deleteButton);
+      info.append(editButton,deleteButton);
     }
 
     card.append(player,info);
@@ -330,7 +361,7 @@ async function loadVideos(){
   }
 
   currentVideos = data || [];
-  renderVideos();
+  await renderVideos();
 }
 
 function filterVideos(category,button){
@@ -342,7 +373,7 @@ function filterVideos(category,button){
 
 document.getElementById("searchInput").addEventListener("input",renderVideos);
 
-document.getElementById("uploadForm").addEventListener("submit",async function(event){
+document.getElementById("uploadForm").addEventListener("submit",async(event)=>{
   event.preventDefault();
 
   const status = document.getElementById("uploadStatus");
@@ -352,13 +383,18 @@ document.getElementById("uploadForm").addEventListener("submit",async function(e
   const category = document.getElementById("videoCategory").value;
   const file = document.getElementById("videoFile").files[0];
 
-  if(!title || !file){
-    status.textContent = "Vui lòng nhập tiêu đề và chọn video.";
+  if(!file){
+    status.textContent = "Bạn chưa chọn video.";
     return;
   }
 
   if(!file.type.startsWith("video/")){
-    status.textContent = "Tệp bạn chọn không phải video.";
+    status.textContent = "Tệp đã chọn không phải video.";
+    return;
+  }
+
+  if(file.size > 50 * 1024 * 1024){
+    status.textContent = "Video vượt quá giới hạn 50 MB.";
     return;
   }
 
@@ -366,35 +402,25 @@ document.getElementById("uploadForm").addEventListener("submit",async function(e
 
   if(userError || !user){
     status.textContent = "Bạn cần đăng nhập trước khi đăng video.";
-    showNotice("Vui lòng đăng nhập tài khoản trước.");
     return;
   }
 
   button.disabled = true;
   button.textContent = "Đang tải lên...";
-  status.textContent = "Đang tải video lên kho lưu trữ...";
+  status.textContent = "Đang tải video lên, vui lòng chờ...";
 
-  const originalName = file.name || "video.mp4";
-  const extension = originalName.includes(".")
-    ? originalName.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g,"")
-    : "mp4";
-  const filePath = user.id + "/" + crypto.randomUUID() + "." + (extension || "mp4");
-
-  let uploaded = false;
+  const safeFileName = file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const filePath = user.id + "/" + Date.now() + "_" + safeFileName;
 
   try{
     const {error:uploadError} = await supabaseClient.storage
-      .from("videos")
+      .from(BUCKET)
       .upload(filePath,file,{
         cacheControl:"3600",
-        upsert:false,
-        contentType:file.type
+        upsert:false
       });
 
     if(uploadError) throw uploadError;
-    uploaded = true;
-
-    status.textContent = "Đã tải tệp lên. Đang lưu thông tin video...";
 
     const {error:insertError} = await supabaseClient
       .from("videos")
@@ -404,21 +430,22 @@ document.getElementById("uploadForm").addEventListener("submit",async function(e
         description:description,
         category:category,
         storage_path:filePath,
+        thumbnail_path:null,
         status:"published"
       });
 
-    if(insertError) throw insertError;
+    if(insertError){
+      await supabaseClient.storage.from(BUCKET).remove([filePath]);
+      throw insertError;
+    }
 
     status.textContent = "Đăng video thành công!";
-    showNotice("Video của bạn đã được đăng lên WORLDCLIP.");
-    this.reset();
+    document.getElementById("uploadForm").reset();
+    showNotice("Video đã được đăng lên WORLDCLIP.");
     await loadVideos();
 
   }catch(error){
-    if(uploaded){
-      await supabaseClient.storage.from(BUCKET).remove([filePath]);
-    }
-    status.textContent = "Đăng video thất bại: " + (error.message || "Lỗi không xác định");
+    status.textContent = "Không đăng được video: " + error.message;
   }finally{
     button.disabled = false;
     button.textContent = "Tải video lên";
