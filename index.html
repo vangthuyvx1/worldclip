@@ -14,6 +14,7 @@ header{background:white;padding:15px 5%;display:flex;align-items:center;gap:15px
 input{padding:12px;border:1px solid #ccc;border-radius:25px;flex:1;min-width:150px}
 button{padding:11px 18px;border:0;border-radius:20px;cursor:pointer;background:#eee}
 #login{background:#1877f2;color:white}
+#logout{background:#555;color:white}
 main{padding:30px 5%}
 h2{font-size:23px}
 .videos{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
@@ -22,18 +23,24 @@ h2{font-size:23px}
 .video p{padding:0 12px}
 footer{text-align:center;padding:30px;color:#777}
 #user{font-size:14px}
+#status{text-align:center;color:#555;margin:15px}
 </style>
 </head>
 
 <body>
+
 <header>
 <div class="logo">WORLDCLIP</div>
 <input type="text" placeholder="Tìm kiếm video...">
+
 <button id="login">Đăng nhập bằng Facebook</button>
 <button id="logout" hidden>Đăng xuất</button>
 <span id="user"></span>
+
 <button id="upload">Đăng video</button>
 </header>
+
+<div id="status">Đang kết nối...</div>
 
 <main>
 <h2>Khám phá video</h2>
@@ -53,15 +60,19 @@ footer{text-align:center;padding:30px;color:#777}
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
 const supabase = createClient(
-'https://umvukvpynmsbyilvtxht.supabase.co',
-'sb_publishable_cY6GYPoyCt_ViAU0u-keXw_ATio4g9W'
+  'https://umvukvpynmsbyilvtxht.supabase.co',
+  'sb_publishable_cY6GYPoyCt_ViAU0u-keXw_ATio4g9W'
 );
 
 const login = document.getElementById('login');
 const logout = document.getElementById('logout');
 const user = document.getElementById('user');
+const status = document.getElementById('status');
 
 login.onclick = async () => {
+  login.disabled = true;
+  login.textContent = 'Đang chuyển đến Facebook...';
+
   const { error } = await supabase.auth.signInWithOAuth({
     provider: 'facebook',
     options: {
@@ -69,31 +80,43 @@ login.onclick = async () => {
     }
   });
 
-  if (error) alert('Không thể đăng nhập: ' + error.message);
+  if (error) {
+    alert('Lỗi đăng nhập: ' + error.message);
+    login.disabled = false;
+    login.textContent = 'Đăng nhập bằng Facebook';
+  }
 };
 
 logout.onclick = async () => {
   const { error } = await supabase.auth.signOut();
-  if (error) alert(error.message);
-  updateUser();
+
+  if (error) {
+    alert('Lỗi đăng xuất: ' + error.message);
+  }
 };
 
 async function updateUser() {
   const { data, error } = await supabase.auth.getSession();
 
   if (error) {
-    user.textContent = 'Lỗi kiểm tra tài khoản';
+    status.textContent = 'Không thể kiểm tra tài khoản.';
     return;
   }
 
   const account = data.session?.user;
 
-  user.textContent = account
-    ? 'Xin chào, ' + (account.user_metadata?.name || account.email || 'bạn')
-    : '';
-
-  login.hidden = !!account;
-  logout.hidden = !account;
+  if (account) {
+    user.textContent = 'Xin chào, ' +
+      (account.user_metadata?.name || account.email || 'bạn');
+    login.hidden = true;
+    logout.hidden = false;
+    status.textContent = 'Đăng nhập thành công!';
+  } else {
+    user.textContent = '';
+    login.hidden = false;
+    logout.hidden = true;
+    status.textContent = 'Bạn chưa đăng nhập.';
+  }
 }
 
 supabase.auth.onAuthStateChange(() => {
@@ -103,8 +126,9 @@ supabase.auth.onAuthStateChange(() => {
 updateUser();
 
 document.getElementById('upload').onclick = () => {
-  alert('Chức năng đăng video sẽ được xây dựng ở bước tiếp theo.');
+  alert('Bạn cần đăng nhập trước. Chức năng đăng video sẽ được xây dựng tiếp theo.');
 };
 </script>
+
 </body>
 </html>
