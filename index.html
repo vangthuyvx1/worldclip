@@ -411,6 +411,17 @@ async function openProfile(){
       if(updateError) throw updateError;
 
       updateAccount(data.user);
+            const {error:videoUpdateError} = await supabaseClient
+        .from("videos")
+        .update({
+          author_name:displayName,
+          avatar_url:avatarUrl
+        })
+        .eq("user_id",user.id);
+
+      if(videoUpdateError) throw videoUpdateError;
+
+      await loadVideos();
       alert("Đã lưu hồ sơ cá nhân!");
       overlay.remove();
 
