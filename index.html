@@ -9,10 +9,11 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f9f9f9;color:#222;font-family:Arial,sans-serif}
-header{background:#fff;padding:15px 5%;display:flex;align-items:center;gap:15px;flex-wrap:wrap;border-bottom:1px solid #ddd}
+header{background:white;padding:15px 5%;display:flex;align-items:center;gap:15px;flex-wrap:wrap;border-bottom:1px solid #ddd}
 .logo{font-size:25px;font-weight:bold;color:#e62117}
 input{padding:12px;border:1px solid #ccc;border-radius:25px;flex:1;min-width:150px}
 button{padding:11px 18px;border:0;border-radius:20px;cursor:pointer;background:#eee}
+#login{background:#1877f2;color:white}
 main{padding:30px 5%}
 h2{font-size:23px}
 .videos{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
@@ -20,6 +21,7 @@ h2{font-size:23px}
 .thumb{height:145px;background:#222;color:white;display:flex;align-items:center;justify-content:center;font-size:40px}
 .video p{padding:0 12px}
 footer{text-align:center;padding:30px;color:#777}
+#user{font-size:14px}
 </style>
 </head>
 
@@ -27,8 +29,10 @@ footer{text-align:center;padding:30px;color:#777}
 <header>
 <div class="logo">WORLDCLIP</div>
 <input type="text" placeholder="Tìm kiếm video...">
-<button>Đăng nhập</button>
-<button>Đăng video</button>
+<button id="login">Đăng nhập bằng Facebook</button>
+<button id="logout" hidden>Đăng xuất</button>
+<span id="user"></span>
+<button id="upload">Đăng video</button>
 </header>
 
 <main>
@@ -44,5 +48,63 @@ footer{text-align:center;padding:30px;color:#777}
 </main>
 
 <footer>© 2026 WORLDCLIP - Nền tảng chia sẻ video</footer>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const supabase = createClient(
+'https://umvukvpynmsbyilvtxht.supabase.co',
+'sb_publishable_cY6GYPoyCt_ViAU0u-keXw_ATio4g9W'
+);
+
+const login = document.getElementById('login');
+const logout = document.getElementById('logout');
+const user = document.getElementById('user');
+
+login.onclick = async () => {
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider: 'facebook',
+    options: {
+      redirectTo: 'https://vangthuyvx1.github.io/worldclip/'
+    }
+  });
+
+  if (error) alert('Không thể đăng nhập: ' + error.message);
+};
+
+logout.onclick = async () => {
+  const { error } = await supabase.auth.signOut();
+  if (error) alert(error.message);
+  updateUser();
+};
+
+async function updateUser() {
+  const { data, error } = await supabase.auth.getSession();
+
+  if (error) {
+    user.textContent = 'Lỗi kiểm tra tài khoản';
+    return;
+  }
+
+  const account = data.session?.user;
+
+  user.textContent = account
+    ? 'Xin chào, ' + (account.user_metadata?.name || account.email || 'bạn')
+    : '';
+
+  login.hidden = !!account;
+  logout.hidden = !account;
+}
+
+supabase.auth.onAuthStateChange(() => {
+  updateUser();
+});
+
+updateUser();
+
+document.getElementById('upload').onclick = () => {
+  alert('Chức năng đăng video sẽ được xây dựng ở bước tiếp theo.');
+};
+</script>
 </body>
 </html>
