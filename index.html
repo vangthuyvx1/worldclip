@@ -9,215 +9,394 @@
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0f0f0f;color:#fff;font-family:Arial,sans-serif}
-header{height:64px;background:#151515;display:flex;align-items:center;justify-content:space-between;padding:0 18px;position:sticky;top:0;z-index:10;border-bottom:1px solid #292929}
-.logo{font-size:23px;font-weight:900;color:#fff;letter-spacing:1px}
-.logo span{color:#ff3030}
-.header-right{display:flex;gap:10px;align-items:center}
-button{border:0;cursor:pointer;font-weight:bold;border-radius:8px;padding:10px 14px}
-.login{background:#252525;color:white;border:1px solid #555}
+:root{--red:#ff202b;--bg:#080808;--panel:#151515;--muted:#aaa}
+body{margin:0;background:var(--bg);color:white;font-family:Arial,sans-serif}
+button,input{font:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+
+/* THANH ĐẦU */
+.topbar{
+ height:72px;position:sticky;top:0;z-index:20;
+ display:flex;align-items:center;gap:25px;padding:0 25px;
+ background:#101010;border-bottom:1px solid #292929
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:245px}
+.brand svg{width:48px;height:42px}
+.brand-name{font-size:25px;font-weight:900;letter-spacing:-1px}
+.brand-name span{color:var(--red)}
+.search{flex:1;max-width:570px;margin:auto;position:relative}
+.search input{
+ width:100%;height:44px;border:1px solid #393939;
+ background:#222;color:white;border-radius:25px;padding:0 20px;outline:none
+}
+.search input:focus{border-color:var(--red)}
+.account{display:flex;align-items:center;gap:9px}
+.auth-btn{padding:11px 15px;border:0;border-radius:22px;font-weight:bold}
+.facebook{background:#0866ff;color:white}
 .google{background:white;color:#222}
-.logout{background:#333;color:white}
-.user{font-size:13px;color:#ddd;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.search-area{padding:15px;display:flex;justify-content:center}
-.search-area input{width:100%;max-width:600px;background:#222;border:1px solid #444;color:white;padding:13px 16px;border-radius:25px;font-size:15px;outline:none}
-.categories{display:flex;gap:9px;padding:5px 15px 18px;overflow-x:auto}
-.categories button{background:#292929;color:white;white-space:nowrap;border-radius:20px}
-.categories button:first-child{background:white;color:#111}
-main{max-width:1200px;margin:auto;padding:0 15px 90px}
-.section-title{font-size:21px;margin:12px 0 18px}
-.video-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.logout{background:#303030;color:white}
+.user-name{font-size:13px;color:#ddd;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* BỐ CỤC */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);max-width:1600px;margin:auto}
+.sidebar{
+ position:sticky;top:72px;height:calc(100vh - 72px);
+ padding:22px 12px;border-right:1px solid #242424
+}
+.nav-item{
+ display:flex;align-items:center;gap:15px;padding:14px 16px;
+ border-radius:10px;color:#ddd;text-decoration:none;margin-bottom:7px;
+ font-size:15px
+}
+.nav-item .ico{font-size:21px;width:25px;text-align:center}
+.nav-item:hover,.nav-item.active{background:var(--red);color:white}
+main{min-width:0;padding:22px 25px 100px}
+
+/* BANNER */
+.hero{
+ min-height:280px;border-radius:18px;overflow:hidden;
+ position:relative;display:flex;align-items:center;padding:40px;
+ background:
+ linear-gradient(90deg,rgba(0,0,0,.85),rgba(0,0,0,.15)),
+ url("https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1600") center/cover;
+}
+.hero-content{max-width:540px}
+.hero h1{font-size:55px;line-height:1;margin:0 0 12px;font-weight:900}
+.hero h1 span{color:var(--red)}
+.hero p{font-size:21px;font-weight:bold;margin:0 0 25px}
+.primary-btn{background:var(--red);color:white;border:0;border-radius:28px;padding:14px 24px;font-weight:bold}
+.primary-btn:hover{background:#d9000b}
+
+/* DANH MỤC */
+.categories{display:flex;gap:10px;overflow-x:auto;padding:22px 0}
+.category{
+ border:0;background:#252525;color:white;border-radius:22px;
+ padding:10px 18px;white-space:nowrap
+}
+.category.active{background:white;color:#111}
+
+/* VIDEO */
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:8px 0 18px}
+.section-head h2{font-size:22px;margin:0;border-left:5px solid var(--red);padding-left:13px}
+.video-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
 .video-card{min-width:0;cursor:pointer}
-.thumbnail{width:100%;aspect-ratio:16/9;border-radius:12px;background:linear-gradient(135deg,#343434,#151515);display:flex;align-items:center;justify-content:center;color:#888;font-size:38px;overflow:hidden}
-.video-info{display:flex;gap:10px;padding:10px 2px}
-.channel-icon{width:35px;height:35px;flex-shrink:0;border-radius:50%;background:#333;display:flex;align-items:center;justify-content:center}
-.video-title{font-size:15px;font-weight:bold;line-height:1.4}
-.video-meta{font-size:12px;color:#999;margin-top:6px}
-.upload-area{background:#191919;border:1px solid #333;padding:20px;border-radius:12px;margin:25px 0}
-.upload-area h3{margin:0 0 8px}
-.upload-area p{color:#aaa;font-size:14px}
-.upload-btn{background:#ff3030;color:white;padding:12px 20px}
-footer{position:fixed;bottom:0;left:0;width:100%;height:62px;background:#151515;border-top:1px solid #333;display:flex;justify-content:space-around;align-items:center;z-index:10}
-footer a{color:#ccc;text-decoration:none;text-align:center;font-size:12px}
-footer span{display:block;font-size:20px;margin-bottom:3px}
-.notice{color:#999;font-size:13px;margin-top:15px}
-@media(max-width:800px){.video-grid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:520px){
- header{padding:0 10px;height:58px}
- .logo{font-size:19px}
- .login{padding:9px 10px;font-size:12px}
- .google{padding:9px 10px;font-size:12px}
- .user{max-width:75px;font-size:11px}
- .video-grid{grid-template-columns:1fr;gap:16px}
- .video-title{font-size:15px}
- main{padding-left:12px;padding-right:12px}
+.thumb{
+ aspect-ratio:16/9;border-radius:12px;position:relative;overflow:hidden;
+ display:flex;align-items:center;justify-content:center;
+ background:linear-gradient(135deg,#244d69,#17232e)
+}
+.thumb::after{content:"▶";font-size:35px;color:white;background:#0008;border-radius:50%;width:65px;height:65px;display:grid;place-items:center;padding-left:5px}
+.thumb .duration{position:absolute;right:9px;bottom:9px;background:#000c;padding:5px 7px;border-radius:5px;font-size:12px}
+.thumb.mountain{background:linear-gradient(160deg,#78a9c6,#285d68 48%,#a5a66b)}
+.thumb.dog{background:linear-gradient(140deg,#c6a46e,#557c42)}
+.thumb.city{background:linear-gradient(140deg,#152e65,#a04a68)}
+.thumb.village{background:linear-gradient(140deg,#76a9a0,#d1a56c)}
+.thumb.travel{background:linear-gradient(140deg,#3679a5,#b8d3dc)}
+.thumb.music{background:linear-gradient(140deg,#562a72,#e15b6b)}
+.video-info{display:flex;gap:11px;padding:11px 2px}
+.channel-logo{
+ width:38px;height:38px;flex-shrink:0;border-radius:50%;
+ display:grid;place-items:center;background:#24090b;border:1px solid #7b2025;
+ font-size:15px;font-weight:900
+}
+.channel-logo span{color:var(--red)}
+.video-title{font-weight:bold;font-size:15px;line-height:1.4}
+.video-meta{font-size:12px;color:var(--muted);margin-top:7px}
+.empty{color:#aaa;padding:25px 0}
+
+/* KHU VỰC ĐĂNG VIDEO */
+.upload-banner{
+ margin-top:30px;padding:23px 25px;border-radius:16px;
+ border:1px solid #4b2023;
+ background:linear-gradient(100deg,#461014,#171717 65%);
+ display:flex;align-items:center;justify-content:space-between;gap:20px
+}
+.upload-banner h3{margin:0 0 7px;font-size:21px}
+.upload-banner p{margin:0;color:#ddd;font-size:14px}
+.upload-icon{font-size:38px;margin-right:15px}
+
+/* CHÂN TRANG */
+.mobile-nav{display:none}
+
+/* ĐIỆN THOẠI */
+@media(max-width:950px){
+ .layout{grid-template-columns:75px minmax(0,1fr)}
+ .sidebar{padding:18px 7px}
+ .nav-item{justify-content:center;padding:14px 5px}
+ .nav-item .nav-label{display:none}
+ .brand{min-width:auto}
+ .brand-name{font-size:21px}
+ .video-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+ .topbar{height:60px;padding:0 12px;gap:10px}
+ .brand{gap:5px}
+ .brand svg{width:38px}
+ .brand-name{font-size:18px}
+ .search{max-width:none}
+ .search input{height:37px;padding:0 12px;font-size:12px}
+ .account{gap:5px}
+ .auth-btn{padding:9px 10px;font-size:11px}
+ .user-name{display:none}
+ .layout{display:block}
+ .sidebar{display:none}
+ main{padding:12px 12px 90px}
+ .hero{min-height:205px;padding:22px 18px;border-radius:13px}
+ .hero h1{font-size:36px}
+ .hero p{font-size:15px}
+ .primary-btn{padding:11px 17px;font-size:13px}
+ .categories{padding:15px 0}
+ .category{padding:9px 15px;font-size:13px}
+ .section-head h2{font-size:18px}
+ .video-grid{grid-template-columns:1fr;gap:12px}
+ .video-card{display:grid;grid-template-columns:42% 1fr;gap:8px;align-items:start}
+ .video-info{padding:3px 0}
+ .thumb{border-radius:9px}
+ .thumb::after{width:42px;height:42px;font-size:22px}
+ .channel-logo{display:none}
+ .video-title{font-size:14px}
+ .video-meta{font-size:11px}
+ .upload-banner{padding:16px;gap:10px}
+ .upload-icon{font-size:28px;margin:0}
+ .upload-banner h3{font-size:16px}
+ .upload-banner p{font-size:12px}
+ .upload-banner .primary-btn{padding:10px 12px;font-size:12px;white-space:nowrap}
+ .mobile-nav{
+  position:fixed;bottom:0;left:0;width:100%;height:65px;
+  background:#111;border-top:1px solid #333;z-index:30;
+  display:flex;justify-content:space-around;align-items:center
+ }
+ .mobile-nav a{color:#bbb;text-decoration:none;text-align:center;font-size:10px}
+ .mobile-nav span{display:block;font-size:21px;margin-bottom:3px}
+ .mobile-nav a.active{color:var(--red)}
 }
 </style>
 </head>
 
 <body>
 
-<header>
-  <div class="logo">WORLD<span>CLIP</span></div>
-  <div class="header-right">
-    <span class="user" id="userName"></span>
-    <button class="login" id="facebookLogin">f Facebook</button>
-    <button class="google" id="googleLogin">G Google</button>
-    <button class="logout" id="logoutBtn" hidden>Đăng xuất</button>
-  </div>
+<header class="topbar">
+ <div class="brand">
+  <svg viewBox="0 0 100 75" aria-label="WORLDCLIP">
+   <path d="M5 9 L25 9 L39 43 L52 9 L73 9 L48 68 L31 68 Z" fill="#fff"/>
+   <path d="M59 9 L94 9 L70 68 L49 68 L61 39 L48 39 Z" fill="#ff202b"/>
+   <path d="M42 28 L64 42 L42 56 Z" fill="#ff202b" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
+  </svg>
+  <div class="brand-name">WORLD<span>CLIP</span></div>
+ </div>
+
+ <div class="search">
+  <input id="searchInput" type="search" placeholder="⌕  Tìm kiếm video...">
+ </div>
+
+ <div class="account">
+  <span class="user-name" id="userName"></span>
+  <button class="auth-btn facebook" id="facebookLogin">f Facebook</button>
+  <button class="auth-btn google" id="googleLogin">🌐 Google</button>
+  <button class="auth-btn logout" id="logoutBtn" hidden>Đăng xuất</button>
+ </div>
 </header>
 
-<div class="search-area">
-  <input id="searchInput" type="search" placeholder="Tìm kiếm video...">
-</div>
+<div class="layout">
 
-<div class="categories">
-  <button>Khám phá</button>
-  <button>Mới nhất</button>
-  <button>Giải trí</button>
-  <button>Cuộc sống</button>
-  <button>Du lịch</button>
-  <button>Thế giới</button>
-  <button>Âm nhạc</button>
-</div>
+ <aside class="sidebar">
+  <a class="nav-item active" href="#"><span class="ico">⌂</span><span class="nav-label">Trang chủ</span></a>
+  <a class="nav-item" href="#videos"><span class="ico">◉</span><span class="nav-label">Khám phá</span></a>
+  <a class="nav-item" href="#videos"><span class="ico">♨</span><span class="nav-label">Mới nhất</span></a>
+  <a class="nav-item" href="#videos"><span class="ico">♡</span><span class="nav-label">Yêu thích</span></a>
+  <a class="nav-item" href="#upload"><span class="ico">▣</span><span class="nav-label">Kênh của tôi</span></a>
+  <a class="nav-item" href="#upload"><span class="ico">☁</span><span class="nav-label">Đăng video</span></a>
+ </aside>
 
-<main>
-  <h2 class="section-title">Video dành cho bạn</h2>
+ <main>
+  <section class="hero">
+   <div class="hero-content">
+    <h1>WORLD<span>CLIP</span></h1>
+    <p>Thế giới video trong tầm tay bạn</p>
+    <button class="primary-btn" onclick="document.getElementById('videos').scrollIntoView({behavior:'smooth'})">Khám phá ngay ▶</button>
+   </div>
+  </section>
 
-  <div class="video-grid">
-    <div class="video-card">
-      <div class="thumbnail">▶</div>
-      <div class="video-info">
-        <div class="channel-icon">W</div>
-        <div>
-          <div class="video-title">Khám phá thế giới video trên WORLDCLIP</div>
-          <div class="video-meta">WORLDCLIP · Video giới thiệu</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="video-card">
-      <div class="thumbnail">▶</div>
-      <div class="video-info">
-        <div class="channel-icon">W</div>
-        <div>
-          <div class="video-title">Chia sẻ những khoảnh khắc cuộc sống</div>
-          <div class="video-meta">WORLDCLIP · Video mẫu</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="video-card">
-      <div class="thumbnail">▶</div>
-      <div class="video-info">
-        <div class="channel-icon">W</div>
-        <div>
-          <div class="video-title">Cùng khám phá những điều thú vị</div>
-          <div class="video-meta">WORLDCLIP · Video mẫu</div>
-        </div>
-      </div>
-    </div>
+  <div class="categories" id="categories">
+   <button class="category active" data-category="Tất cả">Tất cả</button>
+   <button class="category" data-category="Mới nhất">Mới nhất</button>
+   <button class="category" data-category="Giải trí">Giải trí</button>
+   <button class="category" data-category="Du lịch">Du lịch</button>
+   <button class="category" data-category="Cuộc sống">Cuộc sống</button>
+   <button class="category" data-category="Thế giới">Thế giới</button>
   </div>
 
-  <div class="upload-area">
-    <h3>Chia sẻ video của bạn</h3>
-    <p>Đăng tải những khoảnh khắc đáng nhớ và chia sẻ với mọi người.</p>
-    <button class="upload-btn" id="uploadBtn">＋ Đăng video</button>
-    <div class="notice">Chức năng đăng video sẽ được kết nối ở bước tiếp theo.</div>
-  </div>
-</main>
+  <section id="videos">
+   <div class="section-head">
+    <h2>Video dành cho bạn</h2>
+    <span style="font-size:13px;color:#aaa">Khám phá ▶</span>
+   </div>
 
-<footer>
-  <a href="#"><span>⌂</span>Trang chủ</a>
-  <a href="#"><span>🔎</span>Tìm kiếm</a>
-  <a href="#"><span>＋</span>Đăng video</a>
-  <a href="#"><span>♡</span>Yêu thích</a>
-  <a href="#"><span>♙</span>Tài khoản</a>
-</footer>
+   <div class="video-grid" id="videoGrid">
+    <article class="video-card" data-title="Khám phá Hà Giang mùa lúa chín" data-category="Du lịch">
+     <div class="thumb mountain"><span class="duration">12:34</span></div>
+     <div class="video-info">
+      <div class="channel-logo">W<span>▶</span></div>
+      <div><div class="video-title">Khám phá Hà Giang mùa lúa chín</div><div class="video-meta">WORLDCLIP · Video minh họa</div></div>
+     </div>
+    </article>
+
+    <article class="video-card" data-title="Những chú chó đáng yêu nhất thế giới" data-category="Giải trí">
+     <div class="thumb dog"><span class="duration">8:20</span></div>
+     <div class="video-info">
+      <div class="channel-logo">W<span>▶</span></div>
+      <div><div class="video-title">Những chú chó đáng yêu nhất thế giới</div><div class="video-meta">WORLDCLIP · Video minh họa</div></div>
+     </div>
+    </article>
+
+    <article class="video-card" data-title="Thành phố về đêm rực rỡ" data-category="Thế giới">
+     <div class="thumb city"><span class="duration">15:12</span></div>
+     <div class="video-info">
+      <div class="channel-logo">W<span>▶</span></div>
+      <div><div class="video-title">Thành phố về đêm rực rỡ</div><div class="video-meta">WORLDCLIP · Video minh họa</div></div>
+     </div>
+    </article>
+
+    <article class="video-card" data-title="Cuộc sống bình yên nơi làng quê" data-category="Cuộc sống">
+     <div class="thumb village"><span class="duration">10:45</span></div>
+     <div class="video-info">
+      <div class="channel-logo">W<span>▶</span></div>
+      <div><div class="video-title">Cuộc sống bình yên nơi làng quê</div><div class="video-meta">WORLDCLIP · Video minh họa</div></div>
+     </div>
+    </article>
+
+    <article class="video-card" data-title="Những vùng đất tuyệt đẹp" data-category="Du lịch">
+     <div class="thumb travel"><span class="duration">9:18</span></div>
+     <div class="video-info">
+      <div class="channel-logo">W<span>▶</span></div>
+      <div><div class="video-title">Những vùng đất tuyệt đẹp</div><div class="video-meta">WORLDCLIP · Video minh họa</div></div>
+     </div>
+    </article>
+
+    <article class="video-card" data-title="Giai điệu âm nhạc thư giãn" data-category="Giải trí">
+     <div class="thumb music"><span class="duration">6:30</span></div>
+     <div class="video-info">
+      <div class="channel-logo">W<span>▶</span></div>
+      <div><div class="video-title">Giai điệu âm nhạc thư giãn</div><div class="video-meta">WORLDCLIP · Video minh họa</div></div>
+     </div>
+    </article>
+   </div>
+   <p class="empty" id="emptyMessage" hidden>Không tìm thấy video phù hợp.</p>
+  </section>
+
+  <section class="upload-banner" id="upload">
+   <div style="display:flex;align-items:center">
+    <div class="upload-icon">🎬</div>
+    <div>
+     <h3>Chia sẻ video của bạn</h3>
+     <p>Đăng tải những khoảnh khắc đáng nhớ và kết nối mọi người!</p>
+    </div>
+   </div>
+   <button class="primary-btn" id="uploadBtn">☁ Đăng video</button>
+  </section>
+ </main>
+</div>
+
+<nav class="mobile-nav">
+ <a class="active" href="#"><span>⌂</span>Trang chủ</a>
+ <a href="#videos"><span>⌕</span>Khám phá</a>
+ <a href="#upload"><span>＋</span>Đăng video</a>
+ <a href="#videos"><span>♡</span>Yêu thích</a>
+ <a href="#upload"><span>♙</span>Tài khoản</a>
+</nav>
 
 <script>
 const SUPABASE_URL = "https://umvukvpynmsbyilvtxht.supabase.co";
 
-// Dán lại Publishable key hiện có của bạn vào giữa hai dấu ngoặc kép.
+// Thay dòng dưới bằng Publishable key hiện có trong mã cũ.
+// Không sử dụng Secret key ở đây.
 const SUPABASE_KEY = "DAN_PUBLISHABLE_KEY_CUA_BAN";
 
-const supabase = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
+const supabase = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const redirectUrl = "https://vangthuyvx1.github.io/worldclip/";
 
-const facebookButton = document.getElementById("facebookLogin");
-const googleButton = document.getElementById("googleLogin");
-const logoutButton = document.getElementById("logoutBtn");
-const userName = document.getElementById("userName");
+const facebookButton=document.getElementById("facebookLogin");
+const googleButton=document.getElementById("googleLogin");
+const logoutButton=document.getElementById("logoutBtn");
+const userName=document.getElementById("userName");
 
-async function signIn(provider) {
-  const { error } = await supabase.auth.signInWithOAuth({
-    provider: provider,
-    options: {
-      redirectTo: redirectUrl
-    }
-  });
-
-  if (error) {
-    alert("Đăng nhập chưa thành công: " + error.message);
-  }
+async function signIn(provider){
+ const {error}=await supabase.auth.signInWithOAuth({
+  provider,
+  options:{redirectTo:redirectUrl}
+ });
+ if(error) alert("Đăng nhập chưa thành công: "+error.message);
 }
 
-facebookButton.addEventListener("click", () => signIn("facebook"));
-googleButton.addEventListener("click", () => signIn("google"));
+facebookButton.addEventListener("click",()=>signIn("facebook"));
+googleButton.addEventListener("click",()=>signIn("google"));
 
-async function logout() {
-  const { error } = await supabase.auth.signOut();
-
-  if (error) {
-    alert("Không thể đăng xuất: " + error.message);
-  }
-}
-
-logoutButton.addEventListener("click", logout);
-
-function updateUser(user) {
-  if (user) {
-    const name =
-      user.user_metadata?.full_name ||
-      user.user_metadata?.name ||
-      user.email ||
-      "Tài khoản của bạn";
-
-    userName.textContent = name;
-    facebookButton.hidden = true;
-    googleButton.hidden = true;
-    logoutButton.hidden = false;
-  } else {
-    userName.textContent = "";
-    facebookButton.hidden = false;
-    googleButton.hidden = false;
-    logoutButton.hidden = true;
-  }
-}
-
-async function checkLogin() {
-  const { data, error } = await supabase.auth.getSession();
-
-  if (error) {
-    console.error(error.message);
-    return;
-  }
-
-  updateUser(data.session?.user || null);
-}
-
-supabase.auth.onAuthStateChange((_event, session) => {
-  updateUser(session?.user || null);
+logoutButton.addEventListener("click",async()=>{
+ const {error}=await supabase.auth.signOut();
+ if(error) alert("Đăng xuất chưa thành công: "+error.message);
 });
 
+function updateUser(user){
+ if(user){
+  userName.textContent=user.user_metadata?.full_name ||
+   user.user_metadata?.name || user.email || "Tài khoản";
+  facebookButton.hidden=true;
+  googleButton.hidden=true;
+  logoutButton.hidden=false;
+ }else{
+  userName.textContent="";
+  facebookButton.hidden=false;
+  googleButton.hidden=false;
+  logoutButton.hidden=true;
+ }
+}
+
+supabase.auth.onAuthStateChange((_event,session)=>{
+ updateUser(session?.user||null);
+});
+
+async function checkLogin(){
+ const {data,error}=await supabase.auth.getSession();
+ if(error){console.error(error.message);return;}
+ updateUser(data.session?.user||null);
+}
 checkLogin();
 
-document.getElementById("uploadBtn").addEventListener("click", () => {
-  alert("Chức năng đăng video thật sẽ được hoàn thiện ở bước tiếp theo.");
+// TÌM KIẾM VIDEO MẪU
+const searchInput=document.getElementById("searchInput");
+const cards=[...document.querySelectorAll(".video-card")];
+let selectedCategory="Tất cả";
+
+function filterVideos(){
+ const keyword=searchInput.value.trim().toLowerCase();
+ let count=0;
+ cards.forEach(card=>{
+  const title=card.dataset.title.toLowerCase();
+  const category=card.dataset.category;
+  const matchText=title.includes(keyword);
+  const matchCategory=selectedCategory==="Tất cả" ||
+   selectedCategory==="Mới nhất" || category===selectedCategory;
+  card.hidden=!(matchText&&matchCategory);
+  if(!card.hidden) count++;
+ });
+ document.getElementById("emptyMessage").hidden=count>0;
+}
+
+searchInput.addEventListener("input",filterVideos);
+
+document.querySelectorAll(".category").forEach(button=>{
+ button.addEventListener("click",()=>{
+  document.querySelectorAll(".category").forEach(item=>item.classList.remove("active"));
+  button.classList.add("active");
+  selectedCategory=button.dataset.category;
+  filterVideos();
+ });
+});
+
+// ĐĂNG VIDEO SẼ ĐƯỢC KẾT NỐI Ở BƯỚC SAU
+document.getElementById("uploadBtn").addEventListener("click",()=>{
+ alert("Chức năng đăng video thật sẽ được kết nối ở bước tiếp theo.");
 });
 </script>
 
