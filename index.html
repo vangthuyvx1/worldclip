@@ -527,15 +527,26 @@ await renderVideos();
     box.appendChild(message);
     return box;
   }
+    const totalComments = comments ? comments.length : 0;
+
+  const commentCount = document.createElement("p");
+  commentCount.textContent = totalComments.toLocaleString("vi-VN") + " bình luận";
+  commentCount.style.cssText = "font-size:15px;font-weight:bold;color:#fff;margin:12px 0;";
+  box.appendChild(commentCount);
+
+  const allCommentsTitle = document.createElement("p");
+  allCommentsTitle.textContent = "Tất cả bình luận";
+  allCommentsTitle.style.cssText = "font-size:14px;color:#aaa;margin-bottom:12px;";
+  box.appendChild(allCommentsTitle);
 
   if(!comments || comments.length === 0){
-    const empty = document.createElement("p");
-    empty.textContent = "Chưa có bình luận nào.";
-    box.appendChild(empty);
-    return box;
-  }
+  const empty = document.createElement("p");
+  empty.textContent = "Chưa có bình luận nào.";
+  box.appendChild(empty);
+  return box;
+}
 
-  const ids = comments.map(comment=>comment.id);
+const ids = comments.map(comment=>comment.id);
 
   const {data:reactions} = await supabaseClient
     .from("comment_reactions")
