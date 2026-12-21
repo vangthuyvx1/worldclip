@@ -215,9 +215,10 @@ function safeText(value){
   return String(value ?? "");
 }
 
-function renderVideos(){
+async function renderVideos(){
   const grid = document.getElementById("videoGrid");
   const keyword = document.getElementById("searchInput").value.toLowerCase().trim();
+  const {data:{user}} = await supabaseClient.auth.getUser();
 
   const filtered = currentVideos.filter(video=>{
     const categoryMatch = currentCategory === "all" || video.category === currentCategory;
@@ -264,6 +265,46 @@ function renderVideos(){
       : "";
 
     info.append(title,description,category,date);
+
+    if(user && user.id === video.user_id){
+      const deleteButton = document.createElement("button");
+      deleteButton.textContent = "Xóa video";
+      deleteButton.style.cssText = "background:#dc2626;color:white;border:0;padding:10px 16px;border-radius:8px;cursor:pointer;margin-top:10px;";
+
+      deleteButton.addEventListener("click",async()=>{
+        if(!confirm("Bạn có chắc chắn muốn xóa video này không?")) return;
+
+        deleteButton.disabled = true;
+        deleteButton.textContent = "Đang xóa...";
+
+        try{
+          const {error:storageError} = await supabaseClient.storage
+            .from(BUCKET)
+            .remove([video.storage_path]);
+
+          if(storageError) throw storageError;
+
+          const {error:deleteError} = await supabaseClient
+            .from("videos")
+            .delete()
+            .eq("id",video.id)
+            .eq("user_id",user.id);
+
+          if(deleteError) throw deleteError;
+
+          showNotice("Đã xóa video thành công.");
+          await loadVideos();
+
+        }catch(error){
+          alert("Không xóa được video: " + error.message);
+          deleteButton.disabled = false;
+          deleteButton.textContent = "Xóa video";
+        }
+      });
+
+      info.appendChild(deleteButton);
+    }
+
     card.append(player,info);
     grid.appendChild(card);
   });
