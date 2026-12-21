@@ -1024,14 +1024,14 @@ document.getElementById("uploadForm").addEventListener("submit",async(event)=>{
     thumbnail_path:null,
     status:"published",
     author_name:user.user_metadata?.full_name ||
-      user.user_metadata?.name ||
-      user.email?.split("@")[0] ||
-      "Thành viên",
-    avatar_url:user.user_metadata?.avatar_url ||
-      user.user_metadata?.picture ||
-      ""
-  });
-
+  user.user_metadata?.name ||
+  user.email?.split("@")[0] ||
+  "Thành viên",
+avatar_url:user.user_metadata?.avatar_url ||
+  user.user_metadata?.picture ||
+  user.user_metadata?.avatar ||
+  ""
+});
     if(insertError){
       await supabaseClient.storage.from(BUCKET).remove([filePath]);
       throw insertError;
