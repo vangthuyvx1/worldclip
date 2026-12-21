@@ -1033,7 +1033,7 @@ document.getElementById("uploadForm").addEventListener("submit",async(event)=>{
     category:category,
     storage_path:filePath,
     thumbnail_path:null,
-    status:"published",
+    status:"pending",
     author_name:user.user_metadata?.full_name ||
   user.user_metadata?.name ||
   user.email?.split("@")[0] ||
