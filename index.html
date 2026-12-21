@@ -746,7 +746,18 @@ async function renderVideos(){
 
     const info = document.createElement("div");
     info.className = "video-info";
+         const author = document.createElement("div");
+    author.style.cssText = "display:flex;align-items:center;gap:8px;margin-bottom:10px;";
 
+    const authorAvatar = document.createElement("img");
+    authorAvatar.src = video.avatar_url || "https://www.gravatar.com/avatar/?d=mp";
+    authorAvatar.style.cssText = "width:34px;height:34px;border-radius:50%;object-fit:cover;";
+
+    const authorName = document.createElement("span");
+    authorName.textContent = video.author_name || "Thành viên";
+    authorName.style.cssText = "font-size:13px;color:#ddd;";
+
+    author.append(authorAvatar,authorName);
     const title = document.createElement("h3");
     title.textContent = safeText(video.title);
 
@@ -761,7 +772,7 @@ async function renderVideos(){
       ? new Date(video.created_at).toLocaleDateString("vi-VN")
       : "";
 
-    info.append(title,description,category,date);
+    info.append(author,title,description,category,date);
 
     const videoLikes = likes.filter(item=>item.video_id === video.id);
     const likeCount = videoLikes.length;
