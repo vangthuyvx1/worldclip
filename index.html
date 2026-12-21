@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -6,42 +6,68 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>WORLDCLIP - Thế giới video</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0b0b0d;color:#f5f5f5;font-family:Arial,sans-serif}
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
-header{min-height:70px;background:#151518;border-bottom:1px solid #29292e;display:flex;align-items:center;justify-content:space-between;padding:12px 5%;position:sticky;top:0;z-index:10;gap:15px;flex-wrap:wrap}
+
+header{
+min-height:70px;background:#151518;border-bottom:1px solid #29292e;
+display:flex;align-items:center;justify-content:space-between;
+padding:12px 5%;position:sticky;top:0;z-index:10;gap:15px;flex-wrap:wrap
+}
+
 .logo{display:flex;align-items:center;gap:10px;font-size:24px;font-weight:900}
 .logo-mark{width:39px;height:39px;background:#e50920;border-radius:11px;display:grid;place-items:center;font-size:20px}
 .logo span{color:#ed2638}
+
 .search{flex:1;max-width:470px}
 .search input{width:100%;background:#242429;border:1px solid #38383e;border-radius:25px;padding:12px 18px;color:white;outline:none}
+
 .account{display:flex;gap:8px;align-items:center}
 .auth-btn{border:0;border-radius:9px;padding:10px 13px;font-weight:bold;background:#242429;color:white;display:flex;align-items:center;gap:7px}
 .facebook{background:#1877f2}
 .google{background:white;color:#222}
 .logout,.primary{background:#e50920;color:white}
 #userName{font-size:13px;color:#ddd;max-width:140px;overflow:hidden;text-overflow:ellipsis}
+
 main{max-width:1250px;margin:auto;padding:25px 20px}
 .hero{background:linear-gradient(110deg,#310b12,#151519 70%);border:1px solid #54202a;border-radius:18px;padding:38px 30px;margin-bottom:25px}
 .hero h1{font-size:34px;margin:0 0 12px}
 .hero h1 span{color:#ff3045}
 .hero p{color:#c5c5c5;line-height:1.6;max-width:650px}
 .primary{border:0;padding:12px 20px;border-radius:9px;font-weight:bold}
+
 .section-title{font-size:21px;margin:25px 0 15px}
 .categories{display:flex;gap:10px;overflow-x:auto;padding-bottom:10px}
 .category{background:#242429;color:#ddd;border:1px solid #38383e;border-radius:20px;padding:9px 17px;white-space:nowrap}
 .category.active,.category:hover{background:#e50920;color:white;border-color:#e50920}
+
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .video-card{background:#17171b;border:1px solid #29292e;border-radius:13px;overflow:hidden;min-width:0}
 .video-card video{width:100%;aspect-ratio:16/9;display:block;background:#000;object-fit:contain}
 .video-info{padding:14px}
 .video-info h3{font-size:16px;margin:0 0 9px;overflow-wrap:anywhere}
 .video-info p{font-size:13px;color:#aaa;margin:5px 0;overflow-wrap:anywhere}
-.like-btn{margin-top:12px;padding:9px 15px;border:1px solid #45454d;border-radius:20px;background:#242429;color:white;font-weight:bold;cursor:pointer;transition:0.2s}
+
+.like-btn{
+margin-top:12px;padding:9px 15px;border:1px solid #45454d;
+border-radius:20px;background:#242429;color:white;font-weight:bold;
+cursor:pointer;transition:0.2s
+}
 .like-btn:hover{background:#3a2026;border-color:#ed2638}
 .like-btn.liked{background:#e50920;border-color:#e50920}
+
+.edit-btn,.delete-btn{
+color:white;border:0;padding:10px 16px;border-radius:8px;
+cursor:pointer;margin-top:10px;margin-right:8px
+}
+.edit-btn{background:#2563eb}
+.delete-btn{background:#dc2626}
+.edit-btn:disabled,.delete-btn:disabled,.like-btn:disabled{opacity:.6;cursor:not-allowed}
+
 .upload-box{margin-top:30px;background:#17171b;border:1px dashed #555;border-radius:15px;padding:25px}
 .upload-box h2{margin-top:0}
 .upload-box p{color:#aaa;font-size:14px;line-height:1.6}
@@ -50,14 +76,24 @@ main{max-width:1250px;margin:auto;padding:25px 20px}
 .field input,.field textarea,.field select{width:100%;padding:12px;background:#242429;color:white;border:1px solid #444;border-radius:8px}
 .field textarea{min-height:90px;resize:vertical}
 .field input[type=file]{padding:10px}
+
 #uploadStatus{color:#ffb5bd;margin-top:12px;overflow-wrap:anywhere}
-#notice{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#25252b;color:white;padding:12px 18px;border-radius:10px;display:none;z-index:30;max-width:90%;text-align:center}
+#notice{
+position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+background:#25252b;color:white;padding:12px 18px;border-radius:10px;
+display:none;z-index:30;max-width:90%;text-align:center
+}
 .empty{text-align:center;color:#999;padding:30px}
 footer{text-align:center;color:#777;padding:30px 15px;font-size:13px}
-@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+@media(max-width:900px){
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
 @media(max-width:600px){
 header{padding:10px 12px}
-.logo{font-size:19px}.logo-mark{width:33px;height:33px}
+.logo{font-size:19px}
+.logo-mark{width:33px;height:33px}
 .search{order:3;max-width:none;flex-basis:100%}
 .auth-btn{font-size:12px;padding:9px}
 #userName{max-width:75px;font-size:11px}
@@ -69,6 +105,7 @@ main{padding:17px 12px}
 }
 </style>
 </head>
+
 <body>
 
 <header>
@@ -76,17 +113,28 @@ main{padding:17px 12px}
     <div class="logo-mark">W▶</div>
     <div>WORLD<span>CLIP</span></div>
   </div>
+
   <div class="search">
     <input id="searchInput" type="search" placeholder="Tìm kiếm video...">
   </div>
+
   <div class="account">
     <span id="userName"></span>
+
     <button class="auth-btn facebook" id="facebookBtn" onclick="login('facebook')">
       <b style="font-size:19px">f</b> Facebook
     </button>
+
     <button class="auth-btn google" id="googleBtn" onclick="login('google')">
-      <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="19" height="19" alt="Google"> Google
+      <svg width="21" height="21" viewBox="0 0 48 48" aria-label="Google">
+        <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11c-.5 2.5-1.9 4.6-4 6v5h6.5c3.8-3.5 6.1-8.6 6.1-14.7z"/>
+        <path fill="#34A853" d="M24 44c5.4 0 9.9-1.8 13.2-4.8l-6.5-5c-1.8 1.2-4 1.9-6.7 1.9-5.2 0-9.6-3.5-11.2-8.2H6.1v5.2C9.4 39.6 16.2 44 24 44z"/>
+        <path fill="#FBBC05" d="M12.8 27.9a12 12 0 0 1 0-7.7V15H6.1a20 20 0 0 0 0 18.1l6.7-5.2z"/>
+        <path fill="#EA4335" d="M24 11.9c2.9 0 5.5 1 7.6 3l5.7-5.7C33.9 6 29.4 4 24 4 16.2 4 9.4 8.4 6.1 15l6.7 5.2c1.6-4.8 6-8.3 11.2-8.3z"/>
+      </svg>
+      Google
     </button>
+
     <button class="auth-btn logout" id="logoutBtn" onclick="logout()" style="display:none">
       Đăng xuất
     </button>
@@ -94,6 +142,7 @@ main{padding:17px 12px}
 </header>
 
 <main>
+
   <section class="hero">
     <h1>Chào mừng đến <span>WORLDCLIP</span></h1>
     <p>Thế giới video của bạn. Khám phá những video thú vị, chia sẻ khoảnh khắc và kết nối mọi người.</p>
@@ -103,6 +152,7 @@ main{padding:17px 12px}
   </section>
 
   <h2 class="section-title">Khám phá chủ đề</h2>
+
   <div class="categories">
     <button class="category active" onclick="filterVideos('all',this)">Tất cả</button>
     <button class="category" onclick="filterVideos('gia đình',this)">Gia đình</button>
@@ -123,15 +173,19 @@ main{padding:17px 12px}
   <section class="upload-box" id="uploadSection">
     <h2>+ Đăng video của bạn</h2>
     <p>Đăng nhập tài khoản để chia sẻ video với cộng đồng WORLDCLIP.</p>
+
     <form id="uploadForm">
+
       <div class="field">
         <label for="videoTitle">Tiêu đề video</label>
         <input id="videoTitle" type="text" maxlength="150" required placeholder="Nhập tiêu đề video">
       </div>
+
       <div class="field">
         <label for="videoDescription">Mô tả</label>
         <textarea id="videoDescription" maxlength="2000" placeholder="Giới thiệu video của bạn"></textarea>
       </div>
+
       <div class="field">
         <label for="videoCategory">Chủ đề</label>
         <select id="videoCategory">
@@ -143,14 +197,18 @@ main{padding:17px 12px}
           <option value="khác">Khác</option>
         </select>
       </div>
+
       <div class="field">
         <label for="videoFile">Chọn tệp video</label>
         <input id="videoFile" type="file" accept="video/*" required>
       </div>
+
       <button class="primary" id="uploadButton" type="submit">Tải video lên</button>
       <p id="uploadStatus"></p>
+
     </form>
   </section>
+
 </main>
 
 <footer>© 2026 WORLDCLIP · Thế giới video</footer>
@@ -158,7 +216,10 @@ main{padding:17px 12px}
 
 <script>
 const SUPABASE_URL = "https://umvukvpynmsbyilvtxht.supabase.co";
-const SUPABASE_KEY = "sb_publishable_cY6GYPoyCt_ViAU0u-keXw_ATio4g9W";
+
+/* THAY DÒNG NÀY BẰNG KHÓA PUBLISHABLE ĐANG DÙNG TRONG FILE CŨ */
+const SUPABASE_KEY = "DAN_LAI_PUBLISHABLE_KEY_DANG_DUNG";
+
 const BUCKET = "videos";
 
 const supabaseClient = window.supabase.createClient(
@@ -168,36 +229,51 @@ const supabaseClient = window.supabase.createClient(
 
 let currentCategory = "all";
 let currentVideos = [];
+let noticeTimer = null;
 
 function showNotice(message){
   const box = document.getElementById("notice");
   box.textContent = message;
   box.style.display = "block";
-  clearTimeout(window.noticeTimer);
-  window.noticeTimer = setTimeout(()=>box.style.display="none",5000);
+
+  clearTimeout(noticeTimer);
+  noticeTimer = setTimeout(()=>{
+    box.style.display = "none";
+  },5000);
 }
 
 async function login(provider){
   showNotice("Đang kết nối tài khoản...");
+
   const {error} = await supabaseClient.auth.signInWithOAuth({
     provider,
     options:{
       redirectTo:window.location.origin + window.location.pathname
     }
   });
-  if(error) showNotice("Lỗi đăng nhập: " + error.message);
+
+  if(error){
+    showNotice("Lỗi đăng nhập: " + error.message);
+  }
 }
 
 async function logout(){
   const {error} = await supabaseClient.auth.signOut();
-  if(error) showNotice("Không thể đăng xuất: " + error.message);
-  else showNotice("Bạn đã đăng xuất.");
+
+  if(error){
+    showNotice("Không thể đăng xuất: " + error.message);
+  }else{
+    showNotice("Bạn đã đăng xuất.");
+    updateAccount(null);
+    await loadVideos();
+  }
 }
 
 function updateAccount(user){
   document.getElementById("facebookBtn").style.display = user ? "none" : "flex";
   document.getElementById("googleBtn").style.display = user ? "none" : "flex";
   document.getElementById("logoutBtn").style.display = user ? "flex" : "none";
+
   document.getElementById("userName").textContent = user
     ? (user.user_metadata?.full_name || user.user_metadata?.name || user.email || "Tài khoản")
     : "";
@@ -211,24 +287,34 @@ function safeText(value){
   return String(value ?? "");
 }
 
-/* CHỈ CÓ MỘT HÀM renderVideos */
 async function renderVideos(){
   const grid = document.getElementById("videoGrid");
   const keyword = document.getElementById("searchInput").value.toLowerCase().trim();
 
-  const {data:{user}} = await supabaseClient.auth.getUser();
+  const {data:{user},error:userError} = await supabaseClient.auth.getUser();
+
+  if(userError){
+    console.error("Lỗi kiểm tra tài khoản:",userError.message);
+  }
 
   const {data:likesData,error:likesError} = await supabaseClient
     .from("video_likes")
     .select("video_id,user_id");
 
-  if(likesError) console.error("Lỗi tải lượt thích:",likesError.message);
+  if(likesError){
+    console.error("Lỗi tải lượt thích:",likesError.message);
+  }
 
   const likes = likesData || [];
 
   const filtered = currentVideos.filter(video=>{
     const categoryMatch = currentCategory === "all" || video.category === currentCategory;
-    const text = (video.title + " " + (video.description || "") + " " + (video.category || "")).toLowerCase();
+    const text = (
+      safeText(video.title) + " " +
+      safeText(video.description) + " " +
+      safeText(video.category)
+    ).toLowerCase();
+
     return categoryMatch && text.includes(keyword);
   });
 
@@ -242,16 +328,18 @@ async function renderVideos(){
     return;
   }
 
-  filtered.forEach(video=>{
+  for(const video of filtered){
+
     const card = document.createElement("article");
     card.className = "video-card";
-    card.dataset.category = video.category || "khác";
 
     const player = document.createElement("video");
     player.controls = true;
     player.preload = "metadata";
     player.playsInline = true;
-    player.src = supabaseClient.storage.from(BUCKET).getPublicUrl(video.storage_path).data.publicUrl;
+    player.src = supabaseClient.storage
+      .from(BUCKET)
+      .getPublicUrl(video.storage_path).data.publicUrl;
 
     const info = document.createElement("div");
     info.className = "video-info";
@@ -297,15 +385,20 @@ async function renderVideos(){
             .eq("user_id",user.id);
 
           if(error) throw error;
+
         }else{
           const {error} = await supabaseClient
             .from("video_likes")
-            .insert({video_id:video.id,user_id:user.id});
+            .insert({
+              video_id:video.id,
+              user_id:user.id
+            });
 
           if(error) throw error;
         }
 
         await renderVideos();
+
       }catch(error){
         alert("Không cập nhật được lượt thích: " + error.message);
         likeButton.disabled = false;
@@ -314,13 +407,16 @@ async function renderVideos(){
 
     info.appendChild(likeButton);
 
+    /* CHỈ CHỦ VIDEO MỚI ĐƯỢC SỬA VÀ XÓA */
     if(user && user.id === video.user_id){
+
       const editButton = document.createElement("button");
+      editButton.className = "edit-btn";
       editButton.textContent = "Sửa video";
-      editButton.style.cssText = "background:#2563eb;color:white;border:0;padding:10px 16px;border-radius:8px;cursor:pointer;margin-top:10px;margin-right:8px;";
 
       editButton.addEventListener("click",async()=>{
         const newTitle = prompt("Sửa tiêu đề video:",video.title || "");
+
         if(newTitle === null) return;
 
         if(!newTitle.trim()){
@@ -328,7 +424,11 @@ async function renderVideos(){
           return;
         }
 
-        const newDescription = prompt("Sửa mô tả video:",video.description || "");
+        const newDescription = prompt(
+          "Sửa mô tả video:",
+          video.description || ""
+        );
+
         if(newDescription === null) return;
 
         editButton.disabled = true;
@@ -348,6 +448,7 @@ async function renderVideos(){
 
           showNotice("Đã sửa video thành công.");
           await loadVideos();
+
         }catch(error){
           alert("Không sửa được video: " + error.message);
           editButton.disabled = false;
@@ -356,11 +457,13 @@ async function renderVideos(){
       });
 
       const deleteButton = document.createElement("button");
+      deleteButton.className = "delete-btn";
       deleteButton.textContent = "Xóa video";
-      deleteButton.style.cssText = "background:#dc2626;color:white;border:0;padding:10px 16px;border-radius:8px;cursor:pointer;margin-top:10px;";
 
       deleteButton.addEventListener("click",async()=>{
-        if(!confirm("Bạn có chắc chắn muốn xóa video này không?")) return;
+        if(!confirm("Bạn có chắc chắn muốn xóa video này không?")){
+          return;
+        }
 
         deleteButton.disabled = true;
         deleteButton.textContent = "Đang xóa...";
@@ -382,6 +485,7 @@ async function renderVideos(){
 
           showNotice("Đã xóa video thành công.");
           await loadVideos();
+
         }catch(error){
           alert("Không xóa được video: " + error.message);
           deleteButton.disabled = false;
@@ -394,7 +498,7 @@ async function renderVideos(){
 
     card.append(player,info);
     grid.appendChild(card);
-  });
+  }
 }
 
 async function loadVideos(){
@@ -409,9 +513,11 @@ async function loadVideos(){
 
   if(error){
     grid.replaceChildren();
+
     const message = document.createElement("div");
     message.className = "empty";
     message.textContent = "Không tải được video: " + error.message;
+
     grid.appendChild(message);
     return;
   }
@@ -422,18 +528,25 @@ async function loadVideos(){
 
 function filterVideos(category,button){
   currentCategory = category;
-  document.querySelectorAll(".category").forEach(b=>b.classList.remove("active"));
+
+  document.querySelectorAll(".category").forEach(b=>{
+    b.classList.remove("active");
+  });
+
   button.classList.add("active");
   renderVideos();
 }
 
-document.getElementById("searchInput").addEventListener("input",renderVideos);
+document.getElementById("searchInput").addEventListener("input",()=>{
+  renderVideos();
+});
 
 document.getElementById("uploadForm").addEventListener("submit",async(event)=>{
   event.preventDefault();
 
   const status = document.getElementById("uploadStatus");
   const button = document.getElementById("uploadButton");
+
   const title = document.getElementById("videoTitle").value.trim();
   const description = document.getElementById("videoDescription").value.trim();
   const category = document.getElementById("videoCategory").value;
@@ -497,11 +610,13 @@ document.getElementById("uploadForm").addEventListener("submit",async(event)=>{
 
     status.textContent = "Đăng video thành công!";
     document.getElementById("uploadForm").reset();
+
     showNotice("Video đã được đăng lên WORLDCLIP.");
     await loadVideos();
 
   }catch(error){
     status.textContent = "Không đăng được video: " + error.message;
+
   }finally{
     button.disabled = false;
     button.textContent = "Tải video lên";
@@ -511,7 +626,9 @@ document.getElementById("uploadForm").addEventListener("submit",async(event)=>{
 async function startApp(){
   const {data,error} = await supabaseClient.auth.getSession();
 
-  if(error) showNotice("Không kiểm tra được tài khoản.");
+  if(error){
+    showNotice("Không kiểm tra được tài khoản.");
+  }
 
   updateAccount(data?.session?.user || null);
   await loadVideos();
@@ -519,5 +636,7 @@ async function startApp(){
 
 startApp();
 </script>
+
 </body>
 </html>
+```
