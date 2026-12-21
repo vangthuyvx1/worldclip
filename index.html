@@ -1,0 +1,48 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WORLDCLIP - Thế giới video</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f9f9f9;color:#222;font-family:Arial,sans-serif}
+header{background:#fff;padding:15px 5%;display:flex;align-items:center;gap:15px;flex-wrap:wrap;border-bottom:1px solid #ddd}
+.logo{font-size:25px;font-weight:bold;color:#e62117}
+input{padding:12px;border:1px solid #ccc;border-radius:25px;flex:1;min-width:150px}
+button{padding:11px 18px;border:0;border-radius:20px;cursor:pointer;background:#eee}
+main{padding:30px 5%}
+h2{font-size:23px}
+.videos{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
+.video{background:white;border-radius:10px;overflow:hidden}
+.thumb{height:145px;background:#222;color:white;display:flex;align-items:center;justify-content:center;font-size:40px}
+.video p{padding:0 12px}
+footer{text-align:center;padding:30px;color:#777}
+</style>
+</head>
+
+<body>
+<header>
+<div class="logo">WORLDCLIP</div>
+<input type="text" placeholder="Tìm kiếm video...">
+<button>Đăng nhập</button>
+<button>Đăng video</button>
+</header>
+
+<main>
+<h2>Khám phá video</h2>
+<p>Chào mừng bạn đến với WORLDCLIP!</p>
+
+<div class="videos">
+<div class="video"><div class="thumb">▶</div><p>Video nổi bật</p></div>
+<div class="video"><div class="thumb">▶</div><p>Video giải trí</p></div>
+<div class="video"><div class="thumb">▶</div><p>Video khám phá</p></div>
+<div class="video"><div class="thumb">▶</div><p>Video mới nhất</p></div>
+</div>
+</main>
+
+<footer>© 2026 WORLDCLIP - Nền tảng chia sẻ video</footer>
+</body>
+</html>
