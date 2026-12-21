@@ -433,6 +433,7 @@ function safeText(value){
   return String(value ?? "");
 }
 async function createCommentSection(video,user){
+  let replyToCommentId = null;
   const box = document.createElement("div");
   box.className = "comment-box";
 
@@ -481,14 +482,15 @@ const avatarUrl =
   "";
 
 const {error} = await supabaseClient
-  .from("video_comments")
-  .insert({
-    video_id:video.id,
-    user_id:user.id,
-    content:content,
-    author_name:authorName,
-    avatar_url:avatarUrl
-  });
+ .from("video_comments")
+.insert({
+  video_id:video.id,
+  user_id:user.id,
+  content:content,
+  author_name:authorName,
+  avatar_url:avatarUrl,
+  parent_comment_id:replyToCommentId || null
+});
 
     if(error){
       alert("Không gửi được bình luận: " + error.message);
@@ -496,12 +498,15 @@ const {error} = await supabaseClient
       return;
     }
 
-    await renderVideos();
-  });
+replyToCommentId = null;
+input.value = "";
+input.placeholder = "Viết bình luận...";
+await renderVideos();
+});
 
   const {data:comments,error} = await supabaseClient
     .from("video_comments")
-    .select("id,user_id,content,created_at,author_name,avatar_url")
+    .select("id,user_id,content,created_at,author_name,avatar_url,parent_comment_id")
     .eq("video_id",video.id)
     .order("created_at",{ascending:true});
 
@@ -527,8 +532,8 @@ const {error} = await supabaseClient
     .in("comment_id",ids);
 
   const allReactions = reactions || [];
-
-  for(const comment of comments){
+  const parentComments = comments.filter(comment=>!comment.parent_comment_id);
+  for(const comment of parentComments){
     const item = document.createElement("div");
     item.className = "comment-item";
 const author = document.createElement("div");
@@ -620,8 +625,22 @@ author.append(avatar,authorInfo);
 
     likeButton.addEventListener("click",()=>voteReaction("like"));
     dislikeButton.addEventListener("click",()=>voteReaction("dislike"));
+    const replyButton = document.createElement("button");
+replyButton.className = "reaction-btn";
+replyButton.textContent = "↩ Trả lời";
 
-    item.append(author,content,likeButton,dislikeButton);
+replyButton.addEventListener("click",()=>{
+  if(!user){
+    alert("Bạn cần đăng nhập để trả lời.");
+    return;
+  }
+
+  replyToCommentId = comment.id;
+  input.placeholder = "Đang trả lời " +
+    (comment.author_name || "Thành viên") + "...";
+  input.focus();
+});
+    item.append(author,content,likeButton,dislikeButton,replyButton);
 
     if(user && user.id === comment.user_id){
       const deleteComment = document.createElement("button");
@@ -647,7 +666,25 @@ author.append(avatar,authorInfo);
 
       item.appendChild(deleteComment);
     }
+    const replies = comments.filter(
+  reply=>reply.parent_comment_id === comment.id
+);
 
+for(const reply of replies){
+  const replyItem = document.createElement("div");
+  replyItem.style.cssText =
+    "margin:10px 0 10px 40px;padding:10px;background:#242424;border-radius:8px;";
+
+  const replyAuthor = document.createElement("div");
+  replyAuthor.textContent = reply.author_name || "Thành viên";
+  replyAuthor.style.cssText = "font-size:13px;color:#aaa;margin-bottom:5px;";
+
+  const replyContent = document.createElement("div");
+  replyContent.textContent = reply.content;
+
+  replyItem.append(replyAuthor,replyContent);
+  item.appendChild(replyItem);
+}
     box.appendChild(item);
   }
 
