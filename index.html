@@ -5,124 +5,155 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>WORLDCLIP - Thế giới video</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 *{box-sizing:border-box}
-body{
-  margin:0;
-  background:#f9f9f9;
-  color:#222;
-  font-family:Arial,sans-serif
+body{margin:0;background:#0f0f0f;color:#fff;font-family:Arial,sans-serif}
+header{height:64px;background:#151515;display:flex;align-items:center;justify-content:space-between;padding:0 18px;position:sticky;top:0;z-index:10;border-bottom:1px solid #292929}
+.logo{font-size:23px;font-weight:900;color:#fff;letter-spacing:1px}
+.logo span{color:#ff3030}
+.header-right{display:flex;gap:10px;align-items:center}
+button{border:0;cursor:pointer;font-weight:bold;border-radius:8px;padding:10px 14px}
+.login{background:#252525;color:white;border:1px solid #555}
+.google{background:white;color:#222}
+.logout{background:#333;color:white}
+.user{font-size:13px;color:#ddd;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.search-area{padding:15px;display:flex;justify-content:center}
+.search-area input{width:100%;max-width:600px;background:#222;border:1px solid #444;color:white;padding:13px 16px;border-radius:25px;font-size:15px;outline:none}
+.categories{display:flex;gap:9px;padding:5px 15px 18px;overflow-x:auto}
+.categories button{background:#292929;color:white;white-space:nowrap;border-radius:20px}
+.categories button:first-child{background:white;color:#111}
+main{max-width:1200px;margin:auto;padding:0 15px 90px}
+.section-title{font-size:21px;margin:12px 0 18px}
+.video-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.video-card{min-width:0;cursor:pointer}
+.thumbnail{width:100%;aspect-ratio:16/9;border-radius:12px;background:linear-gradient(135deg,#343434,#151515);display:flex;align-items:center;justify-content:center;color:#888;font-size:38px;overflow:hidden}
+.video-info{display:flex;gap:10px;padding:10px 2px}
+.channel-icon{width:35px;height:35px;flex-shrink:0;border-radius:50%;background:#333;display:flex;align-items:center;justify-content:center}
+.video-title{font-size:15px;font-weight:bold;line-height:1.4}
+.video-meta{font-size:12px;color:#999;margin-top:6px}
+.upload-area{background:#191919;border:1px solid #333;padding:20px;border-radius:12px;margin:25px 0}
+.upload-area h3{margin:0 0 8px}
+.upload-area p{color:#aaa;font-size:14px}
+.upload-btn{background:#ff3030;color:white;padding:12px 20px}
+footer{position:fixed;bottom:0;left:0;width:100%;height:62px;background:#151515;border-top:1px solid #333;display:flex;justify-content:space-around;align-items:center;z-index:10}
+footer a{color:#ccc;text-decoration:none;text-align:center;font-size:12px}
+footer span{display:block;font-size:20px;margin-bottom:3px}
+.notice{color:#999;font-size:13px;margin-top:15px}
+@media(max-width:800px){.video-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){
+ header{padding:0 10px;height:58px}
+ .logo{font-size:19px}
+ .login{padding:9px 10px;font-size:12px}
+ .google{padding:9px 10px;font-size:12px}
+ .user{max-width:75px;font-size:11px}
+ .video-grid{grid-template-columns:1fr;gap:16px}
+ .video-title{font-size:15px}
+ main{padding-left:12px;padding-right:12px}
 }
-header{
-  background:white;
-  padding:15px 5%;
-  display:flex;
-  align-items:center;
-  gap:12px;
-  flex-wrap:wrap;
-  border-bottom:1px solid #ddd
-}
-.logo{
-  font-size:25px;
-  font-weight:bold;
-  color:#e62117
-}
-input{
-  padding:12px;
-  border:1px solid #ccc;
-  border-radius:25px;
-  flex:1;
-  min-width:150px
-}
-button{
-  padding:11px 18px;
-  border:0;
-  border-radius:20px;
-  cursor:pointer;
-  background:#eee
-}
-button:disabled{opacity:.6;cursor:wait}
-#login{background:#1877f2;color:white}
-#googleLogin{background:white;color:#222;border:1px solid #ccc}
-#logout{background:#555;color:white}
-main{padding:30px 5%}
-h2{font-size:23px}
-.videos{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
-  gap:20px
-}
-.video{background:white;border-radius:10px;overflow:hidden}
-.thumb{
-  height:145px;
-  background:#222;
-  color:white;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  font-size:40px
-}
-.video p{padding:0 12px}
-footer{text-align:center;padding:30px;color:#777}
-#user{font-size:14px}
-#status{text-align:center;color:#555;margin:15px}
 </style>
 </head>
 
 <body>
 
 <header>
-  <div class="logo">WORLDCLIP</div>
-  <input type="text" placeholder="Tìm kiếm video...">
-
-  <button id="login">Đăng nhập bằng Facebook</button>
-  <button id="googleLogin">Đăng nhập bằng Google</button>
-  <button id="logout" hidden>Đăng xuất</button>
-
-  <span id="user"></span>
-  <button id="upload">Đăng video</button>
+  <div class="logo">WORLD<span>CLIP</span></div>
+  <div class="header-right">
+    <span class="user" id="userName"></span>
+    <button class="login" id="facebookLogin">f Facebook</button>
+    <button class="google" id="googleLogin">G Google</button>
+    <button class="logout" id="logoutBtn" hidden>Đăng xuất</button>
+  </div>
 </header>
 
-<div id="status">Đang kết nối...</div>
+<div class="search-area">
+  <input id="searchInput" type="search" placeholder="Tìm kiếm video...">
+</div>
+
+<div class="categories">
+  <button>Khám phá</button>
+  <button>Mới nhất</button>
+  <button>Giải trí</button>
+  <button>Cuộc sống</button>
+  <button>Du lịch</button>
+  <button>Thế giới</button>
+  <button>Âm nhạc</button>
+</div>
 
 <main>
-  <h2>Khám phá video</h2>
-  <p>Chào mừng bạn đến với WORLDCLIP!</p>
+  <h2 class="section-title">Video dành cho bạn</h2>
 
-  <div class="videos">
-    <div class="video"><div class="thumb">▶</div><p>Video nổi bật</p></div>
-    <div class="video"><div class="thumb">▶</div><p>Video giải trí</p></div>
-    <div class="video"><div class="thumb">▶</div><p>Video khám phá</p></div>
-    <div class="video"><div class="thumb">▶</div><p>Video mới nhất</p></div>
+  <div class="video-grid">
+    <div class="video-card">
+      <div class="thumbnail">▶</div>
+      <div class="video-info">
+        <div class="channel-icon">W</div>
+        <div>
+          <div class="video-title">Khám phá thế giới video trên WORLDCLIP</div>
+          <div class="video-meta">WORLDCLIP · Video giới thiệu</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="video-card">
+      <div class="thumbnail">▶</div>
+      <div class="video-info">
+        <div class="channel-icon">W</div>
+        <div>
+          <div class="video-title">Chia sẻ những khoảnh khắc cuộc sống</div>
+          <div class="video-meta">WORLDCLIP · Video mẫu</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="video-card">
+      <div class="thumbnail">▶</div>
+      <div class="video-info">
+        <div class="channel-icon">W</div>
+        <div>
+          <div class="video-title">Cùng khám phá những điều thú vị</div>
+          <div class="video-meta">WORLDCLIP · Video mẫu</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="upload-area">
+    <h3>Chia sẻ video của bạn</h3>
+    <p>Đăng tải những khoảnh khắc đáng nhớ và chia sẻ với mọi người.</p>
+    <button class="upload-btn" id="uploadBtn">＋ Đăng video</button>
+    <div class="notice">Chức năng đăng video sẽ được kết nối ở bước tiếp theo.</div>
   </div>
 </main>
 
-<footer>© 2026 WORLDCLIP - Nền tảng chia sẻ video</footer>
+<footer>
+  <a href="#"><span>⌂</span>Trang chủ</a>
+  <a href="#"><span>🔎</span>Tìm kiếm</a>
+  <a href="#"><span>＋</span>Đăng video</a>
+  <a href="#"><span>♡</span>Yêu thích</a>
+  <a href="#"><span>♙</span>Tài khoản</a>
+</footer>
 
-<script type="module">
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+<script>
+const SUPABASE_URL = "https://umvukvpynmsbyilvtxht.supabase.co";
 
-const supabase = createClient(
-  'https://umvukvpynmsbyilvtxht.supabase.co',
-  'sb_publishable_cY6GYPoyCt_ViAU0u-keXw_ATio4g9W'
+// Dán lại Publishable key hiện có của bạn vào giữa hai dấu ngoặc kép.
+const SUPABASE_KEY = "DAN_PUBLISHABLE_KEY_CUA_BAN";
+
+const supabase = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
 );
 
-const login = document.getElementById('login');
-const googleLogin = document.getElementById('googleLogin');
-const logout = document.getElementById('logout');
-const user = document.getElementById('user');
-const status = document.getElementById('status');
+const redirectUrl = "https://vangthuyvx1.github.io/worldclip/";
 
-const redirectUrl = 'https://vangthuyvx1.github.io/worldclip/';
+const facebookButton = document.getElementById("facebookLogin");
+const googleButton = document.getElementById("googleLogin");
+const logoutButton = document.getElementById("logoutBtn");
+const userName = document.getElementById("userName");
 
 async function signIn(provider) {
-  const button = provider === 'google' ? googleLogin : login;
-
-  button.disabled = true;
-  button.textContent = 'Đang chuyển đến ' +
-    (provider === 'google' ? 'Google...' : 'Facebook...');
-
   const { error } = await supabase.auth.signInWithOAuth({
     provider: provider,
     options: {
@@ -131,64 +162,63 @@ async function signIn(provider) {
   });
 
   if (error) {
-    alert('Lỗi đăng nhập: ' + error.message);
-    button.disabled = false;
-    button.textContent = provider === 'google'
-      ? 'Đăng nhập bằng Google'
-      : 'Đăng nhập bằng Facebook';
+    alert("Đăng nhập chưa thành công: " + error.message);
   }
 }
 
-login.onclick = () => signIn('facebook');
-googleLogin.onclick = () => signIn('google');
+facebookButton.addEventListener("click", () => signIn("facebook"));
+googleButton.addEventListener("click", () => signIn("google"));
 
-logout.onclick = async () => {
+async function logout() {
   const { error } = await supabase.auth.signOut();
 
   if (error) {
-    alert('Lỗi đăng xuất: ' + error.message);
-  }
-};
-
-async function updateUser() {
-  const { data, error } = await supabase.auth.getSession();
-
-  if (error) {
-    status.textContent = 'Không thể kiểm tra tài khoản.';
-    return;
-  }
-
-  const account = data.session?.user;
-
-  if (account) {
-    user.textContent = 'Xin chào, ' +
-      (account.user_metadata?.name ||
-       account.user_metadata?.full_name ||
-       account.email ||
-       'bạn');
-
-    login.hidden = true;
-    googleLogin.hidden = true;
-    logout.hidden = false;
-    status.textContent = 'Đăng nhập thành công!';
-  } else {
-    user.textContent = '';
-    login.hidden = false;
-    googleLogin.hidden = false;
-    logout.hidden = true;
-    status.textContent = 'Bạn chưa đăng nhập.';
+    alert("Không thể đăng xuất: " + error.message);
   }
 }
 
-supabase.auth.onAuthStateChange(() => {
-  updateUser();
+logoutButton.addEventListener("click", logout);
+
+function updateUser(user) {
+  if (user) {
+    const name =
+      user.user_metadata?.full_name ||
+      user.user_metadata?.name ||
+      user.email ||
+      "Tài khoản của bạn";
+
+    userName.textContent = name;
+    facebookButton.hidden = true;
+    googleButton.hidden = true;
+    logoutButton.hidden = false;
+  } else {
+    userName.textContent = "";
+    facebookButton.hidden = false;
+    googleButton.hidden = false;
+    logoutButton.hidden = true;
+  }
+}
+
+async function checkLogin() {
+  const { data, error } = await supabase.auth.getSession();
+
+  if (error) {
+    console.error(error.message);
+    return;
+  }
+
+  updateUser(data.session?.user || null);
+}
+
+supabase.auth.onAuthStateChange((_event, session) => {
+  updateUser(session?.user || null);
 });
 
-updateUser();
+checkLogin();
 
-document.getElementById('upload').onclick = () => {
-  alert('Chức năng đăng video sẽ được xây dựng tiếp theo.');
-};
+document.getElementById("uploadBtn").addEventListener("click", () => {
+  alert("Chức năng đăng video thật sẽ được hoàn thiện ở bước tiếp theo.");
+});
 </script>
 
 </body>
