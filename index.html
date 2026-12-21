@@ -39,26 +39,10 @@ main{max-width:1250px;margin:auto;padding:25px 20px}
 .video-info{padding:14px}
 .video-info h3{font-size:16px;margin:0 0 9px;overflow-wrap:anywhere}
 .video-info p{font-size:13px;color:#aaa;margin:5px 0;overflow-wrap:anywhere}
-.like-btn{
-  margin-top:12px;
-  padding:9px 15px;
-  border:1px solid #45454d;
-  border-radius:20px;
-  background:#242429;
-  color:white;
-  font-weight:bold;
-  cursor:pointer;
-  transition:0.2s;
-}
-.like-btn:hover{
-  background:#3a2026;
-  border-color:#ed2638;
-}
-.like-btn.liked{
-  background:#e50920;
-  border-color:#e50920;
-}
-  .upload-box{margin-top:30px;background:#17171b;border:1px dashed #555;border-radius:15px;padding:25px}
+.like-btn{margin-top:12px;padding:9px 15px;border:1px solid #45454d;border-radius:20px;background:#242429;color:white;font-weight:bold;cursor:pointer;transition:0.2s}
+.like-btn:hover{background:#3a2026;border-color:#ed2638}
+.like-btn.liked{background:#e50920;border-color:#e50920}
+.upload-box{margin-top:30px;background:#17171b;border:1px dashed #555;border-radius:15px;padding:25px}
 .upload-box h2{margin-top:0}
 .upload-box p{color:#aaa;font-size:14px;line-height:1.6}
 .field{margin:15px 0;text-align:left}
@@ -174,7 +158,7 @@ main{padding:17px 12px}
 
 <script>
 const SUPABASE_URL = "https://umvukvpynmsbyilvtxht.supabase.co";
-const SUPABASE_KEY = "sb_publishable_cY6GYPoyCt_ViAU0u-keXw_ATio4g9W";
+const SUPABASE_KEY = "DAN_PUBLISHABLE_KEY_CU_VAO_DAY";
 const BUCKET = "videos";
 
 const supabaseClient = window.supabase.createClient(
@@ -227,10 +211,20 @@ function safeText(value){
   return String(value ?? "");
 }
 
+/* CHỈ CÓ MỘT HÀM renderVideos */
 async function renderVideos(){
   const grid = document.getElementById("videoGrid");
   const keyword = document.getElementById("searchInput").value.toLowerCase().trim();
+
   const {data:{user}} = await supabaseClient.auth.getUser();
+
+  const {data:likesData,error:likesError} = await supabaseClient
+    .from("video_likes")
+    .select("video_id,user_id");
+
+  if(likesError) console.error("Lỗi tải lượt thích:",likesError.message);
+
+  const likes = likesData || [];
 
   const filtered = currentVideos.filter(video=>{
     const categoryMatch = currentCategory === "all" || video.category === currentCategory;
@@ -278,6 +272,48 @@ async function renderVideos(){
 
     info.append(title,description,category,date);
 
+    const videoLikes = likes.filter(item=>item.video_id === video.id);
+    const likeCount = videoLikes.length;
+    const liked = !!user && videoLikes.some(item=>item.user_id === user.id);
+
+    const likeButton = document.createElement("button");
+    likeButton.className = liked ? "like-btn liked" : "like-btn";
+    likeButton.textContent = (liked ? "❤️ Đã thích · " : "♡ Thích · ") + likeCount;
+
+    likeButton.addEventListener("click",async()=>{
+      if(!user){
+        alert("Bạn cần đăng nhập để thích video.");
+        return;
+      }
+
+      likeButton.disabled = true;
+
+      try{
+        if(liked){
+          const {error} = await supabaseClient
+            .from("video_likes")
+            .delete()
+            .eq("video_id",video.id)
+            .eq("user_id",user.id);
+
+          if(error) throw error;
+        }else{
+          const {error} = await supabaseClient
+            .from("video_likes")
+            .insert({video_id:video.id,user_id:user.id});
+
+          if(error) throw error;
+        }
+
+        await renderVideos();
+      }catch(error){
+        alert("Không cập nhật được lượt thích: " + error.message);
+        likeButton.disabled = false;
+      }
+    });
+
+    info.appendChild(likeButton);
+
     if(user && user.id === video.user_id){
       const editButton = document.createElement("button");
       editButton.textContent = "Sửa video";
@@ -286,6 +322,7 @@ async function renderVideos(){
       editButton.addEventListener("click",async()=>{
         const newTitle = prompt("Sửa tiêu đề video:",video.title || "");
         if(newTitle === null) return;
+
         if(!newTitle.trim()){
           alert("Tiêu đề không được để trống.");
           return;
@@ -473,7 +510,9 @@ document.getElementById("uploadForm").addEventListener("submit",async(event)=>{
 
 async function startApp(){
   const {data,error} = await supabaseClient.auth.getSession();
+
   if(error) showNotice("Không kiểm tra được tài khoản.");
+
   updateAccount(data?.session?.user || null);
   await loadVideos();
 }
