@@ -67,7 +67,34 @@ cursor:pointer;margin-top:10px;margin-right:8px
 .edit-btn{background:#2563eb}
 .delete-btn{background:#dc2626}
 .edit-btn:disabled,.delete-btn:disabled,.like-btn:disabled{opacity:.6;cursor:not-allowed}
-
+.comment-box{
+  margin-top:18px;
+  padding-top:14px;
+  border-top:1px solid #38383e;
+}
+.comment-title{font-size:15px;margin:0 0 12px}
+.comment-form{display:flex;gap:8px;margin-bottom:14px}
+.comment-form input{
+  flex:1;min-width:0;padding:10px;
+  background:#242429;color:white;border:1px solid #444;
+  border-radius:8px;
+}
+.comment-send{
+  background:#e50920;color:white;border:0;
+  border-radius:8px;padding:9px 13px;
+}
+.comment-item{
+  background:#222227;border-radius:9px;
+  padding:11px;margin-top:9px;
+}
+.comment-author{font-size:12px;color:#aaa;margin-bottom:6px}
+.comment-content{font-size:14px;overflow-wrap:anywhere}
+.reaction-btn{
+  background:#303036;color:white;border:1px solid #484850;
+  border-radius:18px;padding:6px 11px;margin:9px 6px 0 0;
+}
+.reaction-btn.selected{background:#8b2634;border-color:#e50920}
+.comment-empty{font-size:13px;color:#888}
 .upload-box{margin-top:30px;background:#17171b;border:1px dashed #555;border-radius:15px;padding:25px}
 .upload-box h2{margin-top:0}
 .upload-box p{color:#aaa;font-size:14px;line-height:1.6}
@@ -286,7 +313,208 @@ supabaseClient.auth.onAuthStateChange((event,session)=>{
 function safeText(value){
   return String(value ?? "");
 }
+async function createCommentSection(video,user){
+  const box = document.createElement("div");
+  box.className = "comment-box";
 
+  const heading = document.createElement("h4");
+  heading.className = "comment-title";
+  heading.textContent = "💬 Bình luận";
+  box.appendChild(heading);
+
+  const form = document.createElement("form");
+  form.className = "comment-form";
+
+  const input = document.createElement("input");
+  input.type = "text";
+  input.maxLength = 1000;
+  input.placeholder = user ? "Viết bình luận..." : "Đăng nhập để bình luận";
+  input.disabled = !user;
+  input.required = true;
+
+  const send = document.createElement("button");
+  send.className = "comment-send";
+  send.type = "submit";
+  send.textContent = "Gửi";
+  send.disabled = !user;
+
+  form.append(input,send);
+  box.appendChild(form);
+
+  form.addEventListener("submit",async(event)=>{
+    event.preventDefault();
+    if(!user) return;
+
+    const content = input.value.trim();
+    if(!content) return;
+
+    send.disabled = true;
+
+    const {error} = await supabaseClient
+      .from("video_comments")
+      .insert({
+        video_id:video.id,
+        user_id:user.id,
+        content:content
+      });
+
+    if(error){
+      alert("Không gửi được bình luận: " + error.message);
+      send.disabled = false;
+      return;
+    }
+
+    await renderVideos();
+  });
+
+  const {data:comments,error} = await supabaseClient
+    .from("video_comments")
+    .select("id,user_id,content,created_at")
+    .eq("video_id",video.id)
+    .order("created_at",{ascending:true});
+
+  if(error){
+    const message = document.createElement("p");
+    message.textContent = "Không tải được bình luận: " + error.message;
+    box.appendChild(message);
+    return box;
+  }
+
+  if(!comments || comments.length === 0){
+    const empty = document.createElement("p");
+    empty.textContent = "Chưa có bình luận nào.";
+    box.appendChild(empty);
+    return box;
+  }
+
+  const ids = comments.map(comment=>comment.id);
+
+  const {data:reactions} = await supabaseClient
+    .from("comment_reactions")
+    .select("comment_id,user_id,reaction")
+    .in("comment_id",ids);
+
+  const allReactions = reactions || [];
+
+  for(const comment of comments){
+    const item = document.createElement("div");
+    item.className = "comment-item";
+
+    const author = document.createElement("div");
+    author.className = "comment-author";
+    author.textContent = "Thành viên · " +
+      new Date(comment.created_at).toLocaleString("vi-VN");
+
+    const content = document.createElement("div");
+    content.className = "comment-content";
+    content.textContent = comment.content;
+
+    const commentReactions = allReactions.filter(
+      reaction=>reaction.comment_id === comment.id
+    );
+
+    const likes = commentReactions.filter(
+      reaction=>reaction.reaction === "like"
+    ).length;
+
+    const dislikes = commentReactions.filter(
+      reaction=>reaction.reaction === "dislike"
+    ).length;
+
+    const myReaction = user
+      ? commentReactions.find(reaction=>reaction.user_id === user.id)
+      : null;
+
+    const likeButton = document.createElement("button");
+    likeButton.className = "reaction-btn" +
+      (myReaction?.reaction === "like" ? " selected" : "");
+    likeButton.textContent = "👍 Thích " + likes;
+
+    const dislikeButton = document.createElement("button");
+    dislikeButton.className = "reaction-btn" +
+      (myReaction?.reaction === "dislike" ? " selected" : "");
+    dislikeButton.textContent = "👎 Không tốt " + dislikes;
+
+    async function voteReaction(value){
+      if(!user){
+        alert("Bạn cần đăng nhập để đánh giá bình luận.");
+        return;
+      }
+
+      likeButton.disabled = true;
+      dislikeButton.disabled = true;
+
+      try{
+        if(myReaction?.reaction === value){
+          const {error} = await supabaseClient
+            .from("comment_reactions")
+            .delete()
+            .eq("comment_id",comment.id)
+            .eq("user_id",user.id);
+          if(error) throw error;
+
+        }else if(myReaction){
+          const {error} = await supabaseClient
+            .from("comment_reactions")
+            .update({reaction:value})
+            .eq("comment_id",comment.id)
+            .eq("user_id",user.id);
+          if(error) throw error;
+
+        }else{
+          const {error} = await supabaseClient
+            .from("comment_reactions")
+            .insert({
+              comment_id:comment.id,
+              user_id:user.id,
+              reaction:value
+            });
+          if(error) throw error;
+        }
+
+        await renderVideos();
+      }catch(error){
+        alert("Không đánh giá được: " + error.message);
+        likeButton.disabled = false;
+        dislikeButton.disabled = false;
+      }
+    }
+
+    likeButton.addEventListener("click",()=>voteReaction("like"));
+    dislikeButton.addEventListener("click",()=>voteReaction("dislike"));
+
+    item.append(author,content,likeButton,dislikeButton);
+
+    if(user && user.id === comment.user_id){
+      const deleteComment = document.createElement("button");
+      deleteComment.className = "reaction-btn";
+      deleteComment.textContent = "Xóa bình luận";
+
+      deleteComment.addEventListener("click",async()=>{
+        if(!confirm("Bạn muốn xóa bình luận này?")) return;
+
+        const {error} = await supabaseClient
+          .from("video_comments")
+          .delete()
+          .eq("id",comment.id)
+          .eq("user_id",user.id);
+
+        if(error){
+          alert("Không xóa được: " + error.message);
+          return;
+        }
+
+        await renderVideos();
+      });
+
+      item.appendChild(deleteComment);
+    }
+
+    box.appendChild(item);
+  }
+
+  return box;
+}
 async function renderVideos(){
   const grid = document.getElementById("videoGrid");
   const keyword = document.getElementById("searchInput").value.toLowerCase().trim();
@@ -406,7 +634,8 @@ async function renderVideos(){
     });
 
     info.appendChild(likeButton);
-
+const commentSection = await createCommentSection(video,user);
+info.appendChild(commentSection);
     /* CHỈ CHỦ VIDEO MỚI ĐƯỢC SỬA VÀ XÓA */
     if(user && user.id === video.user_id){
 
