@@ -343,7 +343,7 @@ document.getElementById("uploadForm").addEventListener("submit",async function(e
 
   try{
     const {error:uploadError} = await supabaseClient.storage
-      .from("video")
+      .from("videos")
       .upload(filePath,file,{
         cacheControl:"3600",
         upsert:false,
